@@ -101,6 +101,7 @@
   .fn { font-size: 12px; fill: var(--ink); text-anchor: middle; }
   .ubeam { fill: none; stroke: #808080; stroke-width: 3; stroke-dasharray: 11 7; }
   .uwall { fill: none; stroke: #808080; stroke-width: 2; stroke-dasharray: 6 5; }
+  .arch { fill: none; stroke: #e01b24; stroke-width: 2.5; stroke-dasharray: 9 5; }
   .gap { stroke: #a8a196; stroke-width: 1.2; stroke-dasharray: 4 3; }
   .gapt { font-size: 10px; fill: #9c958a; text-anchor: middle; paint-order: stroke; stroke: var(--floor); stroke-width: 3px; stroke-linejoin: round; }
   .fd { font-size: 9px; fill: var(--ink); text-anchor: middle; }
@@ -156,6 +157,7 @@
       <span><i style="background:none;border-top:3px dashed #808080;border-radius:0;height:0;vertical-align:4px"></i>greda u suterenu (ispod), na tlocrtu sprata</span>
       <span><i style="background:none;border-top:2px dashed #a8a196;border-radius:0;height:0;vertical-align:4px"></i>razmak između namještaja (cm)</span>
       <span><i style="background:none;border-top:2px dashed #808080;border-radius:0;height:0;vertical-align:4px"></i>zid u suterenu (ispod), na tlocrtu sprata</span>
+      <span><i style="background:none;border-top:3px dashed #e01b24;border-radius:0;height:0;vertical-align:4px"></i>prijedlog arhitekte (novi tlocrt), unutrašnji zidovi</span>
       <span>mjere: prostorije u m, vrata i namještaj u cm</span>
     </div>
   </div>
@@ -259,9 +261,31 @@ function kota(x, y) {
     + `<text class="kota" x="${X + 16}" y="${Y - 3}">+0,10</text><text class="kota" x="${X + 16}" y="${Y + 12}">±0,00</text>`;
 }
 
+// prijedlog arhitekte (novi tlocrt): samo unutrašnji zidovi [x, y, š, d]; vrata su prekidi; crta se crveno isprekidano
+const SHOW_ARCH = true;
+const ARCH = {
+  ground: [
+    [4.50, .40, .15, .60], [4.50, 2.00, .15, .80],                               // kotlovnica / ostava, vrata y 1,00–2,00
+    [.30, 2.80, 4.40, .20], [5.55, 2.80, .80, .20],                               // ispod kotlovnice i ostave, vrata ostave 4,70–5,55
+    [6.35, 2.80, .20, 1.00], [6.55, 3.60, 1.10, .20],                             // stepenište: zapadni zid ispod 2,80, donji zid
+    [7.55, 1.40, .10, 2.20], [8.65, .40, .20, 3.40],                              // srednji zid stepeništa, stepenište / kupatilo 1
+    [8.85, 2.80, 1.00, .20],                                                      // kupatilo 1, vrata 9,85–10,70
+    [7.45, 4.65, .20, 4.05],                                                      // dnevni / hol / mesdžid, vrata y 3,80–4,65
+    [8.55, 5.15, 2.15, .20],                                                      // hol / mesdžid, vrata 7,65–8,55
+  ],
+  upper: [
+    [4.50, .30, .15, 3.30], [6.35, .30, .20, 3.50], [8.65, .30, .20, 3.50],      // spavaća 1 / vešeraj / stepenište / kupatilo 2
+    [7.55, 1.40, .10, 2.40],                                                      // srednji zid stepeništa
+    [2.30, 3.60, 3.20, .20], [8.85, 3.60, 1.00, .20],                             // sobe / hodnik, vrata vešeraja i kupatila 2
+    [2.10, 3.60, .20, .75], [2.10, 5.15, .20, .20],                               // niša spavaće 1, vrata y 4,35–5,15
+    [.30, 5.15, 4.25, .20], [5.40, 5.15, .20, .20], [6.45, 5.15, 4.25, .20],      // hodnik / dječije, vrata 4,55–5,40 i 5,60–6,45
+    [5.40, 5.35, .20, 3.35],                                                      // pregrada dječijih
+  ],
+};
+
 const plans = {
   ground: {
-    W: 11.0, H: 9.0, hill: '▲ brdo – suteren je ukopan, sjeverni zid 40 cm, bez prozora',
+    W: 11.0, H: 9.0, hill: '▲ brdo – suteren je ukopan, sjeverni zid 40 cm, bez prozora', arch: ARCH.ground,
     hatch: [.06, .08, 10.88, .22],
     rooms: [
       [.30, .40, 4.20, 2.40], [4.70, .40, 1.85, 2.40], [8.85, .40, 1.85, 2.40],   // kotlovnica, ostava, kupatilo 1
@@ -480,7 +504,7 @@ function mkUpper(o) {
 
   return {
     W: 11.0, H: 9.0, hill: '▲ sjever – prizemlje je iznad terena' + (LS ? '' : ': izlaz iz vešeraja'),
-    under: plans.ground.beams, uwalls: SU_WALLS,                                  // grede i unutrašnji zidovi suterena, crtaju se sivo isprekidano
+    under: plans.ground.beams, uwalls: SU_WALLS, arch: ARCH.upper,                                // grede i unutrašnji zidovi suterena, crtaju se sivo isprekidano
     rooms, terrace, walls: sh ? [[6.35, yC, .20, sh], [8.65, yC, .20, sh]] : [], skipDims: [0, 1],   // bočni zidovi stepeništa koji ulaze u hodnik
     balc, glass, doors, furn, fh, fk, labels, tiny, gaps, lab3, info,
     padS: balc.some(b => b[1] >= 9) ? .9 : 0, padW: balc.some(b => b[0] < 0) ? 1.2 : 0,
@@ -518,6 +542,7 @@ function render(p) {
   if (p.extra) s += p.extra;
   (p.under || []).forEach(b => s += line(...b, 'ubeam'));                          // grede etaže ispod
   (p.uwalls || []).forEach(b => s += line(...b, 'uwall'));                         // zidovi etaže ispod
+  if (SHOW_ARCH) (p.arch || []).forEach(w => s += rect(...w, 'arch'));              // prijedlog arhitekte
   p.labels.forEach(l => s += label(...l));
   p.tiny.forEach(t => s += text(...t, 'tiny'));
   [...p.rooms.filter((r, i) => !(p.skipDims || []).includes(i)), p.stairs, ...(p.terrace ? [p.terrace] : [])].forEach(r => s += wdims(r));
