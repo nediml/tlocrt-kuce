@@ -285,24 +285,18 @@ function kota(x, y) {
     + `<text class="kota" x="${X + 16}" y="${Y - 3}">+0,10</text><text class="kota" x="${X + 16}" y="${Y + 12}">±0,00</text>`;
 }
 
-// prijedlog arhitekte (novi tlocrt): samo unutrašnji zidovi [x, y, š, d]; vrata su prekidi; crta se crveno isprekidano
+// stari zidovi (prije izmjene arhitekte 28. 11.): samo oni koji su se pomjerili; [x, y, š, d] ili ['l', x1, y1, x2, y2]; crveno isprekidano
 const SHOW_ARCH = false;
 const ARCH = {
   ground: [
-    [4.35, .40, .20, .60], [4.35, 2.00, .20, .80],                               // kotlovnica (4,05) / ostava, vrata y 1,00–2,00
-    [.30, 2.80, 4.40, .20], [5.55, 2.80, .80, .20],                               // ispod kotlovnice i ostave, vrata ostave 4,70–5,55
-    [6.35, 2.80, .20, 1.00], [6.55, 3.60, 1.10, .20],                             // stepenište: zapadni zid ispod 2,80, donji zid
-    [7.55, 1.40, .10, 2.20], [8.65, .40, .20, 3.40],                              // srednji zid stepeništa, stepenište / kupatilo 1
-    [8.85, 2.80, 1.00, .20],                                                      // kupatilo 1, vrata 9,85–10,70
-    [7.45, 4.65, .20, 4.05],                                                      // dnevni / hol / mesdžid, vrata y 3,80–4,65
-    [8.55, 5.15, 2.15, .20],                                                      // hol / mesdžid, vrata 7,65–8,55
+    [4.50, .40, .20, .80], [4.50, 2.00, .20, .80],                               // kotlovnica 4,20 / ostava 1,85, vrata y 1,20–2,00
   ],
   upper: [
-    [4.35, .30, .20, 4.05], [6.35, .30, .20, 3.50], [8.65, .30, .20, 3.50],      // spavaća 1 (4,05) / vešeraj (1,80) / stepenište / kupatilo 2; vrata niše y 4,35–5,15
-    [7.55, 1.40, .10, 2.40],                                                      // srednji zid stepeništa
-    [4.55, 3.60, .95, .20], [8.85, 3.60, 1.00, .20],                             // vešeraj, kupatilo 2 / hodnik, vrata 5,50–6,35 i 9,85–10,70
-    [.30, 5.15, 4.25, .20], [5.40, 5.15, .20, .20], [6.45, 5.15, 4.25, .20],      // hodnik / dječije, vrata 4,55–5,40 i 5,60–6,45
-    [5.40, 5.35, .20, 3.35],                                                      // pregrada dječijih
+    ['l', .30, .20, 10.70, .20],                                                  // unutrašnja strana sjevernog zida od 20 cm
+    [4.50, .20, .20, 3.30],                                                       // spavaća 4,20 / vešeraj 1,65
+    [2.10, 3.50, .20, 1.65],                                                      // zid niše (1,80)
+    [2.30, 3.50, 1.10, .20], [4.20, 3.50, 1.25, .20], [6.25, 3.50, .10, .20],      // hodnik 1,45: vrata spavaće 3,40–4,20, vešeraja 5,45–6,25
+    [8.65, 3.50, .50, .20], [9.85, 3.50, .85, .20],                               // kupatilo, vrata 9,15–9,85
   ],
 };
 
@@ -311,7 +305,7 @@ const plans = {
     W: 11.0, H: 9.0, hill: '▲ brdo – suteren je ukopan, sjeverni zid 40 cm, bez prozora', arch: ARCH.ground,
     hatch: [.06, .08, 10.88, .22],
     rooms: [
-      [.30, .40, 4.20, 2.40], [4.70, .40, 1.85, 2.40], [8.85, .40, 1.85, 2.40],   // kotlovnica, ostava, kupatilo 1
+      [.30, .40, 4.05, 2.40], [4.55, .40, 2.00, 2.40], [8.85, .40, 1.85, 2.40],   // kotlovnica, ostava, kupatilo 1
       [.30, 3.00, 6.05, 5.70], [7.70, 3.00, 3.00, 2.15], [7.70, 5.35, 3.00, 3.35], [6.33, 3.80, 1.17, 4.90], // dnevni, ulazni hol, mesdžid
     ],
     walls: [[8.65, 3.00, .20, .80]],
@@ -324,12 +318,12 @@ const plans = {
     ],
     cols: [
       [.15, 2.90], [.15, 5.25], [.15, 8.85], [10.85, 2.90], [10.85, 5.25], [10.85, 8.85],
-      [4.60, 2.90], [6.45, 2.90], [8.75, 2.90], [6.45, 3.70], [7.60, 3.70], [8.75, 3.70],
+      [4.45, 2.90], [6.45, 2.90], [8.75, 2.90], [6.45, 3.70], [7.60, 3.70], [8.75, 3.70],
       [7.60, 5.25], [7.60, 8.85],
     ],
     skipDims: [0, 3, 4, 6],
     xdims: [
-      [1.40, .57, '4,20'], [1.55, 2.73, '4,20'], [.47, 1.60, '2,40', 1], [4.44, .75, '2,40', 1],          // kotlovnica
+      [1.40, .57, '4,05'], [1.55, 2.73, '4,05'], [.47, 1.60, '2,40', 1], [4.29, .75, '2,40', 1],          // kotlovnica
       [3.32, 3.17, '6,05'], [.47, 5.85, '5,70', 1], [2.50, 8.63, '7,20'], [6.92, 3.97, '1,15'], [7.44, 8.30, '4,90', 1],   // dnevni
       [10.25, 3.17, '1,85'], [9.02, 3.63, '0,80', 1], [8.27, 3.97, '1,15'],                             // ulazni hol
       [9.20, 5.08, '3,00'], [10.64, 3.35, '2,15', 1],
@@ -337,7 +331,7 @@ const plans = {
     extra: `<path class="kibla" d="M970 770L1035 835M1035 835L1035 805M1035 835L1005 835"/>`
       + kota(.75, 1.35) + kota(8.50, 8.25),
     stairs: [6.55, .40, 2.10, 3.40, '7,14 m²'],
-    chim: [[3.80, 2.40, .70, .40]],                                               // dvokanalni dimnjak: kotao + šporet
+    chim: [[3.65, 2.40, .70, .40]],                                               // dvokanalni dimnjak: kotao + šporet
     gaps: [[0, 2, 2.20], [2, 8], [6, 10], [4, 'W'], [9, 'S'], [10, 'S'], [10, 12], [11, 12], [12, 13], [11, 13],     // dnevni
            [17, 'S', 9.55], [21, 'N', 3.80], [20, 21], [15, 14]],                                                   // hol, kotlovnica, kupatilo
     glass: [
@@ -346,7 +340,7 @@ const plans = {
     ],
     doors: [
       { r: [0, 1.95, .30, .80], s: [[.30, 2.75, 1.10, 2.75, .30, 1.95]] },                    // kotlovnica vani
-      { r: [4.50, 1.20, .20, .80], s: [[4.50, 1.20, 3.70, 1.20, 4.50, 2.00]] },                // kotlovnica – ostava
+      { r: [4.35, 1.20, .20, .80], s: [[4.35, 1.20, 3.55, 1.20, 4.35, 2.00]] },                // kotlovnica – ostava
       { r: [5.10, 2.80, .80, .20], s: [[5.90, 3.00, 5.90, 3.80, 5.10, 3.00]] },                // ostava – dnevni
       { r: [9.90, 2.80, .70, .20], s: [[10.60, 2.80, 10.60, 2.10, 9.90, 2.80]] },              // kupatilo 1
       { r: [7.50, 3.80, .20, .90], s: [[7.50, 3.80, 6.60, 3.80, 7.50, 4.70]] },                                                   // dnevni – hol
@@ -366,14 +360,14 @@ const plans = {
       [9.80, .40, .90, .90], [9.00, .40, .40, .65], [8.85, 1.55, .45, .55],                    // tuš, šolja, umivaonik
       [8.85, 3.00, .90, .45],                                                                 // ormar
       [7.70, 6.25, .30, 2.45], [8.90, 5.35, 1.80, .60],                                        // mesdžid: police, radni sto
-      [1.75, 1.75, 1.00, 1.00], [2.95, 1.85, .80, .90],                                        // pelet, kotao (uz južni zid, kotao do dimnjaka)
+      [1.60, 1.75, 1.00, 1.00], [2.80, 1.85, .80, .90],                                        // pelet, kotao (uz južni zid, kotao do dimnjaka)
       [4.30, 3.00, .60, .60],                                                                  // šporet na drva
     ],
     fh: [.9, .9, .9,  .75, .45, .45, .45, .45, .45, .45,  .7, .7,  .4, .5,  .1, .4, .85,  2.1,  2.0, .75,  1.5, 1.4,  .85],
     fk: ['kitchen:S', 'counter:E', 'counter:S', 'table', 'chair:E', 'chair:E', 'chair:W', 'chair:W', 'chair:S', 'chair:N',
          'sofa:E', 'sofa2:S', 'coffee', 'tv:W', 'shower:NE', 'wc:S', 'vanity:E', 'wardrobe:S', 'shelf:E', 'desk:S', 'pellet:N', 'boiler:N', 'cooker:S'],
     labels: [
-      [2.40, 1.00, 'Kotlovnica', '4,20 × 2,40', '10,08 m²'], [5.62, 1.40, 'Ostava', '1,85 × 2,40', '4,44 m²'],
+      [2.30, 1.00, 'Kotlovnica', '4,05 × 2,40', '9,72 m²'], [5.55, 1.40, 'Ostava', '2,00 × 2,40', '4,80 m²'],
       [4.40, 4.10, 'Dnevni boravak', 's kuhinjom i trpezarijom', '40,12 m²'],
       [8.75, 4.35, 'Ulazni hol', '5,53 m²'], [9.30, 6.85, 'Mesdžid', '+ radna soba', '10,05 m²'],
     ],
@@ -381,10 +375,10 @@ const plans = {
       [2.25, 3.30, 'kuhinja'], [3.90, 9.40, 'izlaz'], [8.90, 9.40, 'izlaz'], [1.75, 4.98, 'poluotok'], [1.70, 7.10, 'sto'], [4.17, 7.10, 'garnitura'],
       [7.30, 6.70, 'TV'], [8.35, 7.60, 'police'], [9.80, 5.62, 'radni sto'], [10.22, 7.65, 'kibla'], [9.30, 3.28, 'ormar'],
       [7.02, 2.35, 'ostava ispod'], [7.02, 2.55, 'stepeništa'],
-      [2.25, 2.20, 'pelet'], [3.35, 2.25, 'kotao'], [4.15, 2.33, 'dimnjak'], [4.60, 3.28, 'šporet'], [11.28, 3.58, 'ulaz'],
+      [2.10, 2.20, 'pelet'], [3.20, 2.25, 'kotao'], [4.00, 2.33, 'dimnjak'], [4.60, 3.28, 'šporet'], [11.28, 3.58, 'ulaz'],
       [10.25, .90, 'tuš'], [10.05, 1.75, 'Kupatilo 1'], [10.05, 1.97, '4,44 m²'],
     ],
-    top: [[.30, 4.50, '4,20'], [4.70, 6.55, '1,85'], [6.55, 8.65, '2,10'], [8.85, 10.70, '1,85']],
+    top: [[.30, 4.35, '4,05'], [4.55, 6.55, '2,00'], [6.55, 8.65, '2,10'], [8.85, 10.70, '1,85']],
     bottom: [[.30, 1.90, '1,60'], [1.90, 3.10, '1,20'], [3.10, 4.70, '1,60'], [4.70, 6.30, '1,60'],
              [6.30, 7.50, '1,20'], [8.10, 9.70, '1,60'], [9.70, 11.00, '1,30']],
     right: [[0, 1.70, '1,70'], [1.70, 2.30, '0,60'], [2.30, 3.70, '1,40'], [3.70, 5.10, '1,40'], [5.10, 6.73, '1,63'],
@@ -428,8 +422,8 @@ const SU_WALLS = wallLines(plans.ground);
 function mkUpper(o) {
   const T = !!o.terrace, LS = o.laundry === 'S', B = o.balc || '', r2 = n => +n.toFixed(2);
   // sjeverni zid sprata je 20 cm (nw); sh = koliko su linije hodnika sjevernije nego kod arhitekte; N() pomjera sve uz sjeverni zid
-  const nw = .20, dy = o.shift || 0, sh = r2(dy + .30 - nw), N = y => r2(y - (.30 - nw));
-  const FW = !!o.follow, xw = o.xw || 4.50, dx = r2(xw - 4.50);                             // follow: zid hodnika na gredi suterena · xw: zid roditelji / vešeraj
+  const nw = o.nw || .20, dy = o.shift || 0, sh = r2(dy + .30 - nw), N = y => r2(y - (.30 - nw));
+  const FW = !!o.follow, OP = !!o.open, xw = o.xw || 4.50, dx = r2(xw - 4.50);                             // follow: zid hodnika na gredi suterena · xw: zid roditelji / vešeraj
   const yN = r2(3.60 - sh), yC = r2(3.80 - sh), yW = FW ? 5.15 : r2(5.15 - sh), yS = FW ? 5.35 : r2(5.35 - sh), dN = r2(3.30 - dy), dS = r2(8.70 - yS);   // linije zidova i dubine soba
   const m2 = (...rs) => rs.reduce((a, r) => a + r[2] * r[3], 0).toFixed(1).replace('.', ',') + ' m²';
   const rooms = [], glass = [], doors = [], furn = [], fh = [], fk = [], labels = [], tiny = [], gaps = [], balc = [];
@@ -439,18 +433,23 @@ function mkUpper(o) {
   const BK = (x, y, w, h) => { balc.push([x, y, w, h]); tiny.push([x + w / 2, y + h / 2, 'balkon'], [x + w / 2, y + h / 2 + .22, `${fmt(w)} × ${fmt(h)}`]); };
 
   // sjever: roditelji s proširenjem, vešeraj ili garderoba, kupatilo; hodnik
-  const nS = FW ? yW : r2((T ? 5.05 : 5.15) - sh), par = [.30, nw, r2(xw - .30), dN], niche = [.30, yN, 1.80, r2(nS - yN)];
-  const nx = [r2(xw + .20), nw, r2(6.15 - xw), dN], bath = [8.85, nw, 1.85, dN], hall = [2.30, yC, 8.40, r2(yW - yC)];
+  const nS = FW ? yW : r2((T ? 5.05 : 5.15) - sh), par = [.30, nw, r2(xw - .30), dN], niche = [.30, yN, OP ? r2(xw - .30) : 1.80, r2(nS - yN)];   // open: niša cijelom širinom sobe
+  const nx = [r2(xw + .20), nw, r2(6.15 - xw), dN], bath = [8.85, nw, 1.85, dN], hall = OP ? [r2(xw + .20), yC, r2(10.50 - xw), r2(yW - yC)] : [2.30, yC, 8.40, r2(yW - yC)];
   rooms.push(par, niche, nx, bath, hall);
   const PX = o.parExit ? -.25 : 0;                                                              // s izlazom na sjever krevet ide zapadnije
   const bed = F([1.00 + PX, nw, 1.80, 2.00], .5, 'bed:S');
   if (PX) { F([.30, nw, .40, .45], .5, 'night:S'); F([2.60, nw, .40, .45], .5, 'night:S'); }
   else { F([.50, nw, .45, .45], .5, 'night:S'); F([2.85, nw, .45, .45], .5, 'night:S'); }
-  F([1.50, r2(3.85 - sh), .60, T ? 1.15 : 1.30], 2.1, 'wardrobe:W');
-  D([3.40, yN, .80, .20], [3.40, yN, 3.40, r2(yN - .80), 4.20, yN]);                               // roditelji
+  if (OP) {                                                                                      // ormar uz južni zid niše; vrata iz hodnika u zidu xw
+    F([.95, r2(nS - .60), 2.40, .60], 2.1, 'wardrobe:N');
+    D([xw, r2(yW - .80), .20, .80], [xw, yW, r2(xw - .80), yW, xw, r2(yW - .80)]);
+  } else {
+    F([1.50, r2(3.85 - sh), .60, T ? 1.15 : 1.30], 2.1, 'wardrobe:W');
+    D([3.40, yN, .80, .20], [3.40, yN, 3.40, r2(yN - .80), 4.20, yN]);                             // roditelji
+  }
   glass.push(B === 'parents' ? [0, .90, .30, 1.20] : [0, 1.20, .30, 1.40], [0, r2((T ? 3.95 : 4.05) - sh), .30, .60], [10.70, 2.10, .30, .60], [10.70, r2(4.10 - sh), .30, .70]);
-  labels.push([2.05, r2(2.78 - sh / 2), 'Roditelji', m2(par, niche) + ' s proširenjem'], [4.30, r2(4.50 - sh), 'Hodnik', m2(hall)]);
-  tiny.push([1.90 + PX, N(1.40), 'krevet'], [1.80, r2(4.50 - sh), 'ormar'], [3.55, 2.36, 'dimnjak'], [8.18, 4.02, 'ograda']);
+  labels.push([2.05, r2(2.78 - sh / 2), 'Roditelji', m2(par, niche) + ' s proširenjem'], [OP ? 5.45 : 4.30, r2(4.50 - sh), 'Hodnik', m2(hall)]);
+  tiny.push([1.90 + PX, N(1.40), 'krevet'], OP ? [2.15, r2(nS - .27), 'ormar'] : [1.80, r2(4.50 - sh), 'ormar'], [3.40, 2.36, 'dimnjak'], [8.18, 4.02, 'ograda']);
   gaps.push([bed, 'S', 1.15], [bed, 'W']);
   info.par = m2(par, niche);
   if (o.parExit) D([3.05, 0, .80, nw], [3.85, nw, 3.85, r2(nw + .80), 3.05, nw]);               // izlaz iz spavaće na terasu iza kuće (sjever)
@@ -527,13 +526,13 @@ function mkUpper(o) {
 
   return {
     W: 11.0, H: 9.0, hill: '▲ sjever – prizemlje je iznad terena' + (LS ? '' : ': izlaz iz vešeraja'),
-    under: plans.ground.beams, uwalls: SU_WALLS, arch: ARCH.upper,                                // grede i unutrašnji zidovi suterena, crtaju se sivo isprekidano
+    under: plans.ground.beams, uwalls: SU_WALLS, arch: ARCH.upper, beams: OP ? [[.30, yN, xw, yN], [.30, yC, xw, yC]] : [],   // greda iznad otvorene niše;                                // grede i unutrašnji zidovi suterena, crtaju se sivo isprekidano
     rooms, terrace, walls: sh ? [[6.35, yC, .20, sh], [8.65, yC, .20, sh]] : [], skipDims: [0, 1],   // bočni zidovi stepeništa koji ulaze u hodnik
     balc, glass, doors, furn, fh, fk, labels, tiny, gaps, lab3, info,
     padS: balc.some(b => b[1] >= 9) ? .9 : 0, padW: balc.some(b => b[0] < 0) ? 1.2 : 0,
-    xdims: [[3.60, N(.47), fmt(par[2])], [r2(4.44 + dx), LS ? 2.15 : 1.80, fmt(dN), 1], [2.75, r2(yN - .07), '2,40'], [.47, r2(4.00 - sh), fmt(nS - nw), 1],
-            [1.20, nS - .07, '1,80'], [2.04, r2(4.45 - sh), fmt(nS - yN), 1]],
-    stairs: [6.55, nw, 2.10, r2(3.80 - nw), (2.10 * (3.80 - nw)).toFixed(2).replace('.', ',') + ' m²'], chim: [[3.80, 2.40, .70, .40]], rail: [7.70, 3.80, 8.65, 3.80],
+    xdims: [[3.60, N(.47), fmt(par[2])], [r2(4.44 + dx), LS ? 2.15 : 1.80, fmt(dN), 1], [.47, r2(4.00 - sh), fmt(nS - nw), 1],
+            ...(OP ? [[2.30, r2(yN - .07), fmt(xw - .30)]] : [[2.75, r2(yN - .07), '2,40'], [1.20, nS - .07, '1,80'], [2.04, r2(4.45 - sh), fmt(nS - yN), 1]])],
+    stairs: [6.55, nw, 2.10, r2(3.80 - nw), (2.10 * (3.80 - nw)).toFixed(2).replace('.', ',') + ' m²'], chim: [[3.65, 2.40, .70, .40]], rail: [7.70, 3.80, 8.65, 3.80],
     top: [[.30, xw, fmt(par[2])], [nx[0], 6.35, fmt(nx[2])], [6.55, 8.65, '2,10'], [8.85, 10.70, '1,85']],
     bottom, right: [[nw, yN, fmt(dN)], [yC, yW, fmt(r2(yW - yC))], [yS, 8.70, fmt(dS)]],
   };
@@ -565,7 +564,7 @@ function render(p) {
   if (p.extra) s += p.extra;
   (p.under || []).forEach(b => s += line(...b, 'ubeam'));                          // grede etaže ispod
   (p.uwalls || []).forEach(b => s += line(...b, 'uwall'));                         // zidovi etaže ispod
-  if (SHOW_ARCH) (p.arch || []).forEach(w => s += rect(...w, 'arch'));              // prijedlog arhitekte
+  if (SHOW_ARCH) (p.arch || []).forEach(w => s += w[0] === 'l' ? line(...w.slice(1), 'arch') : rect(...w, 'arch'));   // stari zidovi
   p.labels.forEach(l => s += label(...l));
   p.tiny.forEach(t => s += text(...t, 'tiny'));
   [...p.rooms.filter((r, i) => !(p.skipDims || []).includes(i)), p.stairs, ...(p.terrace ? [p.terrace] : [])].forEach(r => s += wdims(r));
@@ -1060,7 +1059,7 @@ view3d(plans.ground, 'ground', { labels: [[9.85, 1.6, 'Kupatilo 1'], [7.6, 1.0, 
 // ---------- varijante sprata: tlocrt + 3D za svaku, jedna ispod druge ----------
 const VARS = [
   { id: 'A', o: { terrace: true, laundry: 'N' }, ter: 'ostaje (JZ ugao)', ves: 'sjever', balk: '–', txt: 'terasa ostaje · vešeraj na sjeveru' },
-  { id: 'B', o: { laundry: 'N', parExit: true, follow: true }, ter: 'ukinuta', ves: 'sjever', balk: 'bez; izlaz na sjever iz vešeraja i spavaće', txt: 'bez terase i balkona · vešeraj na sjeveru, izlaz na sjever · izlaz iz spavaće na sjever · zid hodnika na gredi suterena · zid spavaća / vešeraj na zidu kotlovnica / ostava · pregrada dječijih soba laka (gips)' },
+  { id: 'B', o: { laundry: 'N', parExit: true, follow: true, nw: .30, xw: 4.35, open: true }, ter: 'ukinuta', ves: 'sjever', balk: 'bez; izlaz na sjever iz vešeraja i spavaće', txt: 'po prijedlogu arhitekte 28. 11. · bez terase i balkona · sjeverni zid 30 cm, hodnik 1,35 · spavaća 4,05 s nišom cijelom širinom, vrata iz hodnika · vešeraj 1,80 na sjeveru, izlaz na sjever · izlaz iz spavaće na sjever · zid hodnika na gredi suterena · zid spavaća / vešeraj na zidu kotlovnica / ostava · pregrada dječijih soba laka (gips)' },
   { id: 'C', o: { laundry: 'N', balc: 'kids' }, ter: 'ukinuta', ves: 'sjever', balk: 'mali na svakoj dječijoj sobi', txt: 'bez terase · mali balkon na svakoj dječijoj sobi · vešeraj na sjeveru' },
   { id: 'D', o: { laundry: 'N', balc: 'parents' }, ter: 'ukinuta', ves: 'sjever', balk: 'bočni, soba roditelja', txt: 'bez terase · bočni balkon iz sobe roditelja · vešeraj na sjeveru' },
   { id: 'E', o: { laundry: 'S' }, ter: 'ukinuta', ves: 'između dječijih soba', balk: 'bez', txt: 'bez terase i balkona · vešeraj između dječijih soba · garderoba roditelja' },
