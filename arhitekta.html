@@ -131,6 +131,8 @@
       <button type="button" data-roof="para">Atika</button>
       <button type="button" data-tile="dark">Tamni crijep</button>
       <button type="button" data-tile="med">Mediteran</button>
+      <button type="button" data-bank="wall">Potporni zid</button>
+      <button type="button" data-bank="slope">Škarpa</button>
       <button id="r3d-reset" type="button">Reset pogleda</button>
       <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
       <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
@@ -139,10 +141,19 @@
     <canvas id="r3d-canvas" role="img" aria-label="Realistični 3D prikaz kuće"></canvas><div class="lab3d" id="r3d-lab"></div>
     <p class="r3d-msg" id="r3d-msg">Učitavam realistični prikaz…</p>
   </div>
-  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren (ravan plato na sjeveru u nivou prizemlja, ravno na jugu). Iza kuće je ravan plato u nivou prizemlja; na njega se izlazi iz vešeraja i iz spavaće. Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
+  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
 
   <h2>Pozicija na parceli</h2>
   <div class="plan"><svg id="svg-site" viewBox="95 10 1100 1220" role="img" aria-label="Pozicija kuće na parceli"></svg></div>
+
+  <h2 id="plato">Sjeverni plato: potporni zid ili škarpa <small>presjek sjever–jug kroz istočni dio kuće · visine su pretpostavka, prave kote daje arhitekta</small></h2>
+  <div class="plan"><svg id="svg-bank" viewBox="0 0 900 820" role="img" aria-label="Presjek: potporni zid ili škarpa"></svg></div>
+  <ul class="lead" style="margin-top:8px">
+    <li><b>Zašto uopšte:</b> plato je u nivou prizemlja (+3,00), a teren odmah iza njega je oko 1,1 m viši i raste prema međi. Tu visinu nešto mora držati.</li>
+    <li><b>Potporni zid:</b> betonski zid ~1,2 m s temeljem i drenažom. Plato ostaje cijelih 2,0 m, zemlja iza je sigurna. Mora ga dimenzionisati statičar, košta beton i armaturu.</li>
+    <li><b>Škarpa:</b> kosina od zemlje, 1 : 1,5 (za 1 m visine treba 1,5 m dužine). Bez betona i jeftinija, ali traži prostor: ovdje se završava ~0,5 m iza međe, a kod vrha stepeništa ~1,3 m. Kiša je ispira, treba trava ili kamen.</li>
+    <li><b>Pitanje arhitekti:</b> ako je zid u projektu konstrukcije, statičar ga računa zajedno s kućom i iskopom. Ako nije, ostaje škarpa (koja ovdje ne stane) ili zid koji se kasnije posebno projektuje.</li>
+  </ul>
 
   <h2>Suteren <small>po tlocrtu arhitekte, izmijenjeni mesdžid i vrata u dnevni · bruto 99,0 m², neto 81,8 m²</small></h2>
   <div class="bar">
@@ -584,28 +595,35 @@ const SITE = (() => {
   s += poly([[467, 557], [530, 565], [523, 624], [518, 715], [540, 780], [585, 880], [650, 1020], [655, 1090], [625, 1142],
              [590, 1142], [600, 1070], [580, 1020], [510, 840], [465, 740], [450, 670]], 's-access');
   s += `<rect x="623" y="947" width="139" height="168" class="s-found"/>`;
-  // potporni zidovi (opciono, iz ranijeg projekta)
-  s += pline([[802, 487], [840, 492], [822, 628]], 's-rwall') + pline([[523, 650], [520, 725], [763, 760], [767, 725]], 's-rwall');
+  // zid platoa na jugu (opciono, iz ranijeg projekta)
+  s += pline([[523, 650], [520, 725], [763, 760], [767, 725]], 's-rwall');
   // raniji objekat (18,55 × 9,90 m) i nova kuća 11,00 × 9,00 m, gurnuta skroz desno, uz sjevernu ivicu
   const m = v => v * K;
   s += `<g transform="translate(${OX} ${OY}) rotate(${TH})">`;
   s += poly([[0, 0], [m(18.55), 0], [m(18.55), m(9.9)], [m(3.75), m(9.9)], [m(3.75), m(6.4)], [0, m(6.4)]], 's-old');
   s += `<rect x="${m(6.75)}" y="${m(9)}" width="${m(12.6)}" height="${m(3.5)}" class="s-pave"/>`;          // južna terasa (ploče)
-  s += `<rect x="${m(18.55)}" y="${m(3)}" width="${m(2)}" height="${m(6)}" class="s-pave"/>`;             // ulazni plato na istoku
+  // vanjsko uređenje po situaciji arhitekte 30. 11.: sjeverni plato, istočna staza, zid i stepenište
+  s += `<rect x="${m(7.55)}" y="${m(-2)}" width="${m(15.1)}" height="${m(2)}" class="s-pave"/>`;           // sjeverni plato 2,0 m (nivo prizemlja)
+  s += `<rect x="${m(18.55)}" y="0" width="${m(2.05)}" height="${m(9)}" class="s-pave"/>`;                // istočna staza (nivo suterena)
+  s += `<rect x="${m(20.8)}" y="0" width="${m(1.85)}" height="${m(6.8)}" class="s-pave"/>`;              // vanjsko stepenište
+  for (let i = 1; i < 13; i++) s += `<line x1="${m(20.8)}" y1="${m(6.8 * i / 13)}" x2="${m(22.65)}" y2="${m(6.8 * i / 13)}" stroke="#9c958a" stroke-width="1"/>`;
+  s += pline([[m(7.3), m(-2.12)], [m(22.78), m(-2.12)], [m(22.78), 0]], 's-rwall') + pline([[m(7.3), m(-2.12)], [m(7.3), 0]], 's-rwall');   // potporni zid platoa
+  s += pline([[m(18.55), 0], [m(20.7), 0], [m(20.7), m(9)]], 's-rwall');                                    // zid uz stazu
   s += `<rect x="${m(7.55)}" y="0" width="${m(11)}" height="${m(9)}" class="s-house"/>`;
   s += `<line x1="${m(7.55)}" y1="${m(4.5)}" x2="${m(18.55)}" y2="${m(4.5)}" class="s-ridge"/>`;          // sljeme dvovodnog krova
   s += t(m(14.0), m(3.4), 'Nova kuća', 's-b') + t(m(14.0), m(6.1), '11,00 × 9,00 m', 's-t') + t(m(14.0), m(7.2), 'Su + P', 's-tm');
   s += t(m(13.05), m(11.1), 'terasa 12,60 × 3,50', 's-tm') + t(m(8.9), m(4.5) - 5, 'sljeme', 's-tm');
-  s += t(m(13.05), -8, '11,00', 's-t') + t(m(3.78), -8, '7,55', 's-t') + t(m(20.55) + 16, m(6.5), '9,00', 's-t', 90);
+  s += t(m(13.05), m(-1) + 5, 'sjeverni plato 2,0 m', 's-tm') + t(m(3.78), -8, '7,55', 's-t') + t(m(22.65) + 16, m(6.5), '9,00', 's-t', 90);
+  s += t(m(21.72), m(3.4), 'stepenište', 's-tm', 90);
   s += t(m(3.9), m(3.4), 'slobodno', 's-tm') + t(m(3.9), m(4.3), 'plato / parking', 's-tm') + t(m(3.9), m(5.2), '≈ 7,5 × 9,9 m', 's-tm');
-  s += `<path d="M${m(20.55) + 22} ${m(4.4)}L${m(18.55) + 6} ${m(4.4)}M${m(18.55) + 6} ${m(4.4)}l9 -6M${m(18.55) + 6} ${m(4.4)}l9 6" class="kibla" style="stroke-width:2.5"/>`;
-  s += t(m(20.55) + 22, m(4.4) - 9, 'ulaz', 's-tm');
+  s += `<path d="M${m(20.5)} ${m(7.6)}L${m(18.55) + 6} ${m(7.6)}M${m(18.55) + 6} ${m(7.6)}l9 -6M${m(18.55) + 6} ${m(7.6)}l9 6" class="kibla" style="stroke-width:2.5"/>`;
+  s += t(m(19.6), m(7.6) - 8, 'ulaz', 's-tm');
   s += `</g>`;
   // natpisi
   s += t(1050, 125, '3522', 's-pn') + t(440, 255, '3529', 's-pn') + t(985, 610, '3523', 's-pn') + t(700, 860, '3524', 's-pn')
      + t(965, 900, '3525', 's-pn') + t(190, 640, '3528/1', 's-pn');
   s += t(700, 1186, 'javni put', 's-t', 3) + t(610, 290, 'put', 's-t', -28) + t(505, 930, 'kolski pristup', 's-t', 64)
-     + t(908, 560, 'potporni zid', 's-tm') + t(908, 577, '(opciono)', 's-tm') + t(650, 795, 'zid platoa (opciono)', 's-tm', 8)
+     + t(650, 795, 'zid platoa (opciono)', 's-tm', 8)
      + t(300, 478, 'građevinska linija', 's-tm', -18) + t(692, 1035, 'raniji temelji', 's-tm');
   // legenda i razmjer
   const L = (y, sw, label) => `${sw}<text x="168" y="${y + 5}" class="s-l">${label}</text>`;
@@ -614,7 +632,7 @@ const SITE = (() => {
   s += L(802, `<rect x="122" y="792" width="34" height="18" class="s-old"/>`, 'raniji projekat 18,55 × 9,90 m');
   s += L(982, `<rect x="122" y="972" width="34" height="18" class="s-pave"/>`, 'terasa / pločnik');
   s += L(832, `<rect x="122" y="822" width="34" height="18" class="s-access"/>`, 'kolski pristup');
-  s += L(862, `<line x1="122" y1="862" x2="156" y2="862" class="s-rwall"/>`, 'potporni zid (opciono)');
+  s += L(862, `<line x1="122" y1="862" x2="156" y2="862" class="s-rwall"/>`, 'potporni zid');
   s += L(892, `<line x1="122" y1="892" x2="156" y2="892" class="s-bl"/>`, 'građevinska linija');
   s += L(922, `<line x1="122" y1="922" x2="156" y2="922" stroke="var(--ink)" stroke-width="1.6"/>`, 'granica parcele');
   s += L(952, `<line x1="122" y1="952" x2="156" y2="952" class="s-contour"/>`, 'izohipse (orijentaciono, m n.v.)');
@@ -627,6 +645,54 @@ const SITE = (() => {
 })();
 
 document.getElementById('svg-site').innerHTML = SITE;
+
+// ---------- presjek sjever–jug: sjeverni plato s potpornim zidom ili škarpom (visine pretpostavljene iz kota situacije) ----------
+document.getElementById('svg-bank').innerHTML = (() => {
+  const K = 44, X0 = 40, ZA = -6.3, ZB = 11;                      // px po metru; z: sjever (lijevo) → jug (desno)
+  const nat = z => z <= -2 ? 4.1 + .25 * (-z - 2) : z <= 0 ? 3.0 + 1.1 * (-z / 2) : 3.0 - 2.0 * Math.min(z, 9) / 9 - Math.max(0, z - 9) * .5;
+  const ZM = -4.13, BK = 2.64;                                    // međa 4,13 m od kuće; škarpa 1 : 1,5 susreće teren 2,64 m iza platoa
+  const one = (Y0, bank) => {
+    const X = z => X0 + (z - ZA) * K, Y = y => Y0 - y * K, P = pts => pts.map(([z, y]) => `${X(z).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+    const t = (z, y, str, cls, anc, dy = 0) => `<text x="${X(z).toFixed(1)}" y="${(Y(y) + dy).toFixed(1)}" class="${cls}"${anc ? ` style="text-anchor:${anc}"` : ''}>${str}</text>`;
+    let s = '';
+    const top = bank === 'wall' ? [[ZA, nat(ZA)], [-2.25, nat(-2.25)], [-2.25, 3.0]] : [[ZA, nat(ZA)], [-2 - BK, nat(-2 - BK)], [-2, 3.0]];
+    s += `<polygon points="${P([[ZA, -1], ...top, [0, 3.0], [0, -1]])}" fill="#d9c7a3" stroke="#8a7350" stroke-width="1.5"/>`;            // zemlja sjeverno
+    s += `<polygon points="${P([[9, -.12], [ZB, -.12 - (ZB - 9) * .0], [ZB, -1], [9, -1]])}" fill="#d9c7a3" stroke="#8a7350" stroke-width="1.5"/>`;   // zemlja južno
+    s += `<polyline points="${P(Array.from({ length: 22 }, (_, i) => { const z = ZA + i * -ZA / 21; return [z, nat(z)]; }))}" fill="none" stroke="#8a7350" stroke-width="1.5" stroke-dasharray="7 5"/>`;   // prirodni teren
+    if (bank === 'slope') {                                                                                                            // dio škarpe iza međe
+      const ys = 3.0 + (-2 - ZM) / 1.5;
+      s += `<polygon points="${P([[ZM, ys], [-2 - BK, nat(-2 - BK)], [ZM, nat(ZM)]])}" fill="#e01b24" opacity=".55"/>`;
+      s += `<path d="M${P([[ZM, ys]])}L${P([[-2, 3.0]])}" stroke="#4f7a2c" stroke-width="5" fill="none"/>`;                       // trava na škarpi
+      s += `<path d="M${P([[-2 - BK, nat(-2 - BK)]])}L${P([[ZM, ys]])}" stroke="#e01b24" stroke-width="5" fill="none"/>`;
+    } else {
+      s += `<rect x="${X(-2.25)}" y="${Y(nat(-2.25) + .15)}" width="${.25 * K}" height="${(nat(-2.25) + .15 - 2.2) * K}" fill="#a7a299" stroke="#5a554e" stroke-width="1.5"/>`;   // zid
+      s += `<rect x="${X(-2.75)}" y="${Y(2.2)}" width="${1.1 * K}" height="${.35 * K}" fill="#a7a299" stroke="#5a554e" stroke-width="1.5"/>`;                                   // temelj zida
+      s += `<line x1="${X(-2.55)}" y1="${Y(2.4)}" x2="${X(-2.55)}" y2="${Y(nat(-2.25) - .1)}" stroke="#2f6fb0" stroke-width="2" stroke-dasharray="4 3"/>`;                  // drenaža
+    }
+    s += `<rect x="${X(-2)}" y="${Y(3.0)}" width="${2 * K}" height="${.12 * K}" fill="#c9c2b4" stroke="#5a554e" stroke-width="1.2"/>`;   // ploče platoa
+    // kuća: suteren i prizemlje
+    s += `<rect x="${X(0)}" y="${Y(6.05)}" width="${9 * K}" height="${6.05 * K}" fill="#fbf8f1" stroke="var(--wall)" stroke-width="5"/>`;
+    s += `<line x1="${X(0)}" y1="${Y(3.0)}" x2="${X(9)}" y2="${Y(3.0)}" stroke="var(--wall)" stroke-width="4"/>`;
+    s += `<polygon points="${P([[-.5, 6.05], [4.5, 6.05 + 5 * Math.tan(25 * Math.PI / 180)], [9.5, 6.05]])}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    s += t(4.5, 4.4, 'prizemlje', 's-t') + t(4.5, 1.4, 'suteren', 's-t');
+    // međa
+    s += `<line x1="${X(ZM)}" y1="${Y(6.8)}" x2="${X(ZM)}" y2="${Y(-.9)}" stroke="#e01b24" stroke-width="2.5" stroke-dasharray="10 6"/>` + t(ZM, 6.85, 'međa', 's-t', 'middle', -4);
+    // kote i natpisi
+    s += t(-1, 3.0, 'plato 2,0 m', 's-tm', 'middle', 22);
+    s += t(ZB - .1, -.12, '±0,00 ≈ 438,60', 's-tm', 'end', 36) + t(9.15, 3.0, '+3,00 ≈ 441,60', 's-tm', 'start', 4);
+    s += t(ZA + .1, nat(ZA) + .25, 'teren ≈ 443,5', 's-tm', 'start') + t(-.9, nat(-.9) + .3, 'prirodni teren', 's-tm');
+    if (bank === 'wall') {
+      s += t(-2.12, nat(-2.25) + .6, 'potporni zid ~1,2 m', 's-t', 'middle') + t(-2.4, 2.05, 'temelj + drenaža', 's-tm', 'end', 14);
+      s += t(ZA, 7.55, 'A · Potporni zid: plato ostaje 2,0 m, sve je na našoj parceli', 's-b', 'start');
+    } else {
+      s += t(-3.55, 3.3, 'škarpa 1 : 1,5', 's-t', 'end');
+      s += t(ZM + .3, nat(ZM) + .2, '← dio škarpe iza međe ~0,5 m', 's-t', 'start');
+      s += t(ZA, 7.55, 'B · Škarpa: kosina zemlje, ali prelazi među', 's-b', 'start');
+    }
+    return s;
+  };
+  return one(360, 'wall') + one(770, 'slope');
+})();
 document.getElementById('svg-ground').innerHTML = render(plans.ground);
 
 // ---------- 3D prikaz etaže (WebGL, bez biblioteka); model se gradi iz istih podataka kao 2D crtež ----------
@@ -1261,6 +1327,7 @@ function initReal() {
     flower: S({ color: '#fbfaf5', roughness: .8 }),
     cut: S({ color: '#3b3835', roughness: .9 }),
     concrete: S({ map: tex(256, 2, plain('#a7a299', 14, .08)), roughness: .9 }),
+    meda: S({ color: '#d81e1e', emissive: '#d81e1e', emissiveIntensity: .45, roughness: .6 }),   // međa parcele
     parquet: S({ map: tex(1024, 2.4, parquet), roughness: .5 }),
     tileG: S({ map: tex(512, 1.2, tiles('#c8c4bd', .05, '#9a958d', 2, 2, 4)), roughness: .3 }),
     tileW: S({ map: tex(512, 1.2, tiles('#e7e5e1', .03, '#b7b3ac', 2, 2, 4)), roughness: .22 }),
@@ -1541,27 +1608,72 @@ function initReal() {
     }
   }
 
-  // ---------- teren: brdo na sjeveru do nivoa prizemlja, ravno na jugu; trava i opločnik ----------
+  // ---------- teren: brdo na sjeveru i istoku (kote sa situacije, pretpostavka ±0,00 suterena ≈ 438,60), ravno na jugu i zapadu ----------
+  // vanjsko uređenje po situaciji arhitekte 30. 11.: sjeverni plato 2,0 m u nivou prizemlja, istočna staza u nivou suterena, zid i stepenište
   const smooth = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const hTer = (x, z) => {
+  const PL = FH - .12, PLZ = -2.0, PLX = W + 4.1, WK = W + 2.05, WE = W + 2.25, STZ = 6.8;   // plato, staza, zid staze, dno stepeništa
+  const MEDA = x => -6.19 + 2.06 * x / 11;                                         // sjeverna međa: 6,19 m od SZ ugla, 4,13 m od SI ugla
+  const base = (x, z) => -.12 + FH * smooth(2.0, -.3, z) + Math.max(0, -z - 6.5) * .05;
+  const natN = z => PL + 1.1 * Math.min(1, -z / 2) + .25 * Math.min(6, Math.max(0, PLZ - z)) + .05 * Math.max(0, PLZ - z - 6);   // ~1,1 m iznad platoa, raste ka međi
+  const natE = z => z <= 9 ? PL - (PL - .9) * z / 9 : z <= 10 ? .9 - 1.02 * (z - 9) : -.12;     // istok: od nivoa platoa do ~+0,9 na jugu
+  const hTer = (x, z, bank = 'wall') => {
     if (x > .1 && x < W - .1 && z > .1 && z < H - .1) return -.6;                  // ispod kuće
-    return -.12 + FH * smooth(2.0, -.3, z) + Math.max(0, -z - 6.5) * .05;       // ravan plato na sjeveru (2,88), dalje blago raste
+    if (x >= W && x <= WK && z >= 0 && z <= 10) return -.12;                        // istočna staza (nivo suterena)
+    if (z >= PLZ && z <= 0 && x >= 0 && x <= PLX) return PL;                        // sjeverni plato (nivo prizemlja)
+    let g = z < 0 ? Math.max(x < 0 ? base(x, z) : -99, natN(z)) : x > WK ? natE(z) : base(x, z);
+    if (bank === 'slope' && z < 0) g = Math.min(g, PL + Math.hypot(Math.max(0, -x, x - PLX), Math.max(0, PLZ - z)) / 1.5);   // škarpa 1 : 1,5
+    return g;
   };
+  const stairTop = i => { const gb = natE(STZ); return gb + (i + 1) * (PL + .1 - gb) / 14; };   // 13 gazišta + zadnji uspon na plato
   const lights = [];                                                              // svjetla koja gore samo uveče
+  const bankG = { wall: new THREE.Group(), slope: new THREE.Group() };            // potporni zid / škarpa: teren + zid + međa
   {
     const axis = (a, b, extra) => { const s = new Set(extra); for (let v = a; v <= b + 1e-6; v += .5) s.add(+v.toFixed(2)); return [...s].sort((p, q) => p - q); };
-    const xs = axis(-50, 61, [.2, W - .2]), zs = axis(-50, 59, [.1, .2, H - .2]);
-    const pos = [], uv = [], idx = [];
-    for (const z of zs) for (const x of xs) { pos.push(x, hTer(x, z), z); uv.push(x, z); }
-    const nx = xs.length;
-    for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setIndex(idx); geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, MAT.grass); m.receiveShadow = true; scene.add(m);
+    const xs = axis(-50, 61, [.2, W - .2, -.25, W, WK, WE, PLX, PLX + .25]);
+    const zs = axis(-50, 59, [.1, .2, H - .2, PLZ - .25, -1.75, -1.25, -.75, -.25, STZ, 9.5]);
+    const MD = 2.06 / 11;
+    for (const bank of ['wall', 'slope']) {
+      const pos = [], uv = [], idx = [];
+      for (const z of zs) for (const x of xs) { pos.push(x, hTer(x, z, bank), z); uv.push(x, z); }
+      const nx = xs.length;
+      for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, MAT.grass); m.receiveShadow = true; bankG[bank].add(m);
+      const B = makeBufs();
+      if (bank === 'wall') {                                                      // betonski potporni zid na sjevernoj ivici platoa, s povratima na krajevima
+        boxInto(B, [-.25, PLX + .25, PL - .5, natN(PLZ - .25) + .15, PLZ - .25, PLZ], 0, () => 'concrete');
+        for (let z = PLZ; z < -.01; z += .25) for (const [a, b] of [[-.25, 0], [PLX, PLX + .25]]) boxInto(B, [a, b, PL - .5, natN(z) + .15, z, z + .25], 0, () => 'concrete');
+      }
+      for (let x = -4; x < PLX + 4; x += .25) {                                   // međa: crvena traka po terenu
+        const z = MEDA(x + .125), h = Math.max(hTer(x, MEDA(x), bank), hTer(x + .25, MEDA(x + .25), bank));
+        boxInto(B, [x, x + .26, h - .06, h + .05, z - .06, z + .06], 0, () => 'meda');
+      }
+      for (let x = -3; x < PLX + 4; x += 3) { const z = MEDA(x), h = hTer(x, z, bank); boxInto(B, [x - .03, x + .03, h - .1, h + .7, z - .03, z + .03], 0, () => 'meda'); }   // kolčići
+      toGroup(B, bankG[bank]); scene.add(bankG[bank]);
+    }
     const B = makeBufs();
+    // sjeverni plato (kamene ploče, nivo prizemlja) i istočna staza (nivo suterena)
+    boxInto(B, [0, PLX, PL, PL + .1, PLZ, 0], 0, n => n[1] > .5 ? 'slabs' : 'stone');
+    boxInto(B, [W, WK, -.12, -.02, 0, 10], 0, n => n[1] > .5 ? 'slabs' : 'stone');
+    // zid na sjevernom kraju staze (plato je 3 m iznad) s ogradom i zid uz stazu s istoka
+    boxInto(B, [W, WE, -.12, PL + .08, -.25, 0], 0, () => 'concrete');
+    for (let z = 0; z < 10 - 1e-6; z += .5) {
+      const i = Math.floor((STZ - z - .5) / (STZ / 13) + 1e-6), st = z + .5 <= STZ + 1e-6 && i >= 0 ? stairTop(Math.min(12, i)) : -99;
+      const t = Math.max(-.02, natE(z), natE(z + .5), st) + .1;
+      boxInto(B, [WK, WE, -.12, t + .85 * Math.min(1, Math.max(0, (t - .5) / .5)), z, z + .5], 0, () => 'concrete');   // gdje je pad > 1 m, zid je i parapet
+    }
+    const post = (x, z, y) => boxInto(B, [x - .02, x + .02, y, y + 1, z - .02, z + .02], 0, () => 'frame');
+    for (let x = W + .1; x < WE; x += 1.05) post(x, -.12, PL + .1);
+    boxInto(B, [W, WE, PL + 1.06, PL + 1.1, -.14, -.1], 0, () => 'frame');
+    // vanjsko stepenište: 13 gazišta od tla na jugu do platoa
+    const d = STZ / 13;
+    for (let i = 0; i < 13; i++) {
+      const z1 = STZ - i * d, z0 = i === 12 ? 0 : z1 - d;
+      boxInto(B, [WE, PLX, natE(z1) - .4, stairTop(i), z0, z1], 0, n => n[1] > .5 ? 'slabs' : 'stone');
+    }
     const TS = 3.5;                                                                // južna terasa: velike kamene ploče
     boxInto(B, [-.8, W + .8, -.12, -.02, H, H + TS], 0, n => n[1] > .5 ? 'slabs' : 'stone');
-    boxInto(B, [W, W + 2, -.12, -.02, 3.0, H], 0, n => n[1] > .5 ? 'slabs' : 'stone');                   // ulaz s istoka
     boxInto(B, [-2.4, -.8, -.12, -.07, 3.2, H + TS], 0, n => n[1] > .5 ? 'gravel' : 'stone');           // šljunčana gredica uz zapad
     boxInto(B, [-2.45, -2.4, -.12, -.03, 3.2, H + TS], 0, () => 'frame'); boxInto(B, [-2.45, -.8, -.12, -.03, H + TS, H + TS + .05], 0, () => 'frame');
     // vrata kotlovnice (zapad): kamena ploča ispred i zidna lampa iznad
@@ -1604,7 +1716,7 @@ function initReal() {
     const cyp = [];
     for (let z = 3; z < 17; z += 1.1) { cyp.push([-8 + rnd() * .3, -.15, z, .55, 3.4 + rnd() * .8]); cyp.push([W + 10 + rnd() * .3, hTer(W + 10, z) - .15, z, .55, 3.4 + rnd() * .8]); }
     scene.add(inst(coneGeo, MAT.cypress, cyp));
-    const trees = [[-12, 18], [24, 14], [-9, -12], [17, -11], [-16, 4], [27, 2]], tr = [], cr = [], crD = [];
+    const trees = [[-12, 18], [24, 14], [-9, -12], [21, -14], [-16, 4], [27, 2]], tr = [], cr = [], crD = [];
     for (const [x, z] of trees) {
       const y = hTer(x, z), h = 3.2 + rnd() * 1.2; tr.push([x, y - .1, z, .16, h]);
       for (let k = 0; k < 9; k++) (k % 2 ? cr : crD).push([x + (rnd() - .5) * 2.6, y + h + (rnd() - .2) * 1.8, z + (rnd() - .5) * 2.6, 1.1 + rnd() * .6, .85]);
@@ -1719,6 +1831,13 @@ function initReal() {
   const lbtns = [...wrap.querySelectorAll('[data-light]')];                       // Dan / Veče
   const setLight = k => { applyLight(k); lbtns.forEach(b => b.classList.toggle('on', b.dataset.light === k)); redraw(); };
   lbtns.forEach(b => b.onclick = () => setLight(b.dataset.light));
+  const bbtns = [...wrap.querySelectorAll('[data-bank]')];                        // sjeverni plato: potporni zid / škarpa
+  const setBank = (k, look) => {
+    for (const q in bankG) bankG[q].visible = q === k; bbtns.forEach(b => b.classList.toggle('on', b.dataset.bank === k));
+    if (look) { if (room) leave(false); controls.target.set(5, 3.2, -2); camera.position.set(-9, 6.5, 1.5); controls.update(); }
+    renderer.shadowMap.needsUpdate = true; redraw();
+  };
+  bbtns.forEach(b => b.onclick = () => setBank(b.dataset.bank, true));
 
   // ---------- pogled iz sobe ----------
   const lookRoom = () => {
@@ -1798,8 +1917,8 @@ function initReal() {
     camera.aspect = w / h; camera.updateProjectionMatrix(); redraw();
   }
   new ResizeObserver(resize).observe(cv);
-  resize(); setMode('house'); setVar('B'); setLight('day'); setRoof('gable'); setTile('dark');
-  window.real3d = { setMode, setVar, setLight, setRoof, setTile, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, redraw };   // za provjeru
+  resize(); setMode('house'); setVar('B'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('wall');
+  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, redraw };   // za provjeru
 }
 </script>
 </body>
