@@ -108,6 +108,19 @@
   .dim { stroke: var(--muted); stroke-width: 1.5; }
   .dimt { font-size: 17px; fill: var(--muted); text-anchor: middle; }
   .tools3d button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tools3d .dd { position: relative; }
+  .tools3d .dd-btn::after { content: ' ▾'; font-size: .75em; color: var(--muted); }
+  .tools3d .dd.open .dd-btn { border-color: var(--ink); }
+  .tools3d .dd-menu { display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 3; min-width: 100%; flex-direction: column; gap: 2px;
+    padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+  .tools3d .dd.open .dd-menu { display: flex; }
+  .tools3d .dd-menu button { border-color: transparent; text-align: left; white-space: nowrap; }
+  .tools3d .dd-menu button:not(.on):hover { background: rgba(0, 0, 0, .06); }
+  @media (max-width: 600px) {                                                    /* mobitel: samo nazivi grupa, manja dugmad */
+    #real3d .tools3d { gap: 5px; top: 6px; left: 6px; right: 6px; }
+    #real3d .tools3d button { font-size: .8rem; padding: 4px 7px; }
+    #real3d .tools3d .ddv { display: none; }
+  }
   .r3d-msg { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 14px; font-size: .9rem; color: var(--muted); background: rgba(255,255,255,.85); }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
@@ -120,20 +133,35 @@
   <h2 id="realisticno">Realistični 3D – suteren i prizemlje (varijanta B) <small>prevucite za okretanje · točkić (nakon klika) ili štipanje za zum · klik na ime sobe: pogled iz sobe</small></h2>
   <div class="plan v3d" id="real3d">
     <div class="tools3d">
-      <button type="button" data-mode="house">Cijela kuća</button>
-      <button type="button" data-mode="upper">Prizemlje</button>
-      <button type="button" data-mode="ground">Suteren</button>
-      <button type="button" data-mode="attic">Potkrovlje</button>
-      <button type="button" data-light="day">Dan</button>
-      <button type="button" data-light="eve">Veče</button>
-      <button type="button" data-roof="hip">Kosi krov</button>
-      <button type="button" data-roof="gable">Dvovodni</button>
-      <button type="button" data-roof="slab">Ravni krov</button>
-      <button type="button" data-roof="para">Atika</button>
-      <button type="button" data-tile="dark">Tamni crijep</button>
-      <button type="button" data-tile="med">Mediteran</button>
-      <button type="button" data-bank="wall">Potporni zid</button>
-      <button type="button" data-bank="slope">Škarpa</button>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Pogled">Pogled</button>
+        <div class="dd-menu">
+          <button type="button" data-mode="house">Cijela kuća</button>
+          <button type="button" data-mode="upper">Prizemlje</button>
+          <button type="button" data-mode="ground">Suteren</button>
+          <button type="button" data-mode="attic">Potkrovlje</button>
+        </div></div>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Krov">Krov</button>
+        <div class="dd-menu">
+          <button type="button" data-roof="hip">Četvorovodni</button>
+          <button type="button" data-roof="gable">Dvovodni</button>
+          <button type="button" data-roof="slab">Ravni</button>
+          <button type="button" data-roof="para">Atika</button>
+        </div></div>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Crijep">Crijep</button>
+        <div class="dd-menu">
+          <button type="button" data-tile="dark">Tamni</button>
+          <button type="button" data-tile="med">Mediteran</button>
+        </div></div>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Plato">Plato</button>
+        <div class="dd-menu">
+          <button type="button" data-bank="wall">Potporni zid</button>
+          <button type="button" data-bank="slope">Škarpa</button>
+        </div></div>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Svjetlo">Svjetlo</button>
+        <div class="dd-menu">
+          <button type="button" data-light="day">Dan</button>
+          <button type="button" data-light="eve">Veče</button>
+        </div></div>
       <button id="r3d-reset" type="button">Reset pogleda</button>
       <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
       <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
@@ -142,6 +170,23 @@
     <canvas id="r3d-canvas" role="img" aria-label="Realistični 3D prikaz kuće"></canvas><div class="lab3d" id="r3d-lab"></div>
     <p class="r3d-msg" id="r3d-msg">Učitavam realistični prikaz…</p>
   </div>
+  <script>
+  // padajuće grupe dugmadi realističnog 3D: natpis = grupa: trenutni izbor (prati klasu .on, i kad je promijeni kod)
+  (() => {
+    const bar = document.querySelector('#real3d .tools3d'), dds = [...bar.querySelectorAll('.dd')];
+    const close = keep => dds.forEach(d => { if (d !== keep) { d.classList.remove('open'); d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); } });
+    const sync = () => dds.forEach(d => { const b = d.querySelector('.dd-btn'), on = d.querySelector('.dd-menu .on'); b.innerHTML = b.dataset.dd + (on ? '<span class="ddv">: ' + on.textContent + '</span>' : ''); });
+    dds.forEach(d => {
+      const b = d.querySelector('.dd-btn');
+      b.addEventListener('click', e => { e.stopPropagation(); const o = !d.classList.contains('open'); close(); d.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); });
+      d.querySelector('.dd-menu').addEventListener('click', e => { if (e.target.closest('button')) close(); });
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('#real3d .dd')) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    new MutationObserver(sync).observe(bar, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    sync();
+  })();
+  </script>
   <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Potkrovlje: neuređen tavan bez nadzida, pod na stropu prizemlja (+6,05), strmo stepenište s istočnog kraja hodnika, prozori na zabatima; u prikazu Potkrovlje crijep je sakriven pa se vide rogovi (samo dvovodni krov). Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
 
   <h2>Pozicija na parceli</h2>
