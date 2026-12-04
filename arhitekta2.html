@@ -123,6 +123,7 @@
       <button type="button" data-mode="house">Cijela kuća</button>
       <button type="button" data-mode="upper">Prizemlje</button>
       <button type="button" data-mode="ground">Suteren</button>
+      <button type="button" data-mode="attic">Potkrovlje</button>
       <button type="button" data-var="H">Varijanta H</button>
       <button type="button" data-var="B">Varijanta B</button>
       <button type="button" data-light="day">Dan</button>
@@ -143,7 +144,7 @@
     <canvas id="r3d-canvas" role="img" aria-label="Realistični 3D prikaz kuće"></canvas><div class="lab3d" id="r3d-lab"></div>
     <p class="r3d-msg" id="r3d-msg">Učitavam realistični prikaz…</p>
   </div>
-  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
+  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Potkrovlje: neuređen tavan bez nadzida, pod na stropu prizemlja (+6,05), stepenište nastavlja u istom oknu; u prikazu Potkrovlje crijep je sakriven pa se vide rogovi (samo dvovodni krov). Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
 
   <h2>Pozicija na parceli</h2>
   <div class="plan"><svg id="svg-site" viewBox="95 10 1100 1220" role="img" aria-label="Pozicija kuće na parceli"></svg></div>
@@ -200,6 +201,15 @@
   </table></div>
   <p class="lead" style="margin-top:8px">Bruto = površina po vanjskim ivicama zidova; terasa i balkoni su otvoreni i računati punom površinom, bez koeficijenta. Neto = zbir prostorija i stepeništa, bez zidova. Suteren: bruto 99,0 m², neto 81,8 m².</p>
   <div id="variants"></div>
+
+  <h2 id="potkrovlje">Potkrovlje – neuređen tavan <small>bez nadzida · dvovodni krov 25°, sljeme istok–zapad · pod na stropu prizemlja +6,05</small></h2>
+  <div class="plan"><svg id="svg-attic" viewBox="-110 -150 1330 1250" role="img" aria-label="Tlocrt potkrovlja (tavan)"></svg></div>
+  <ul class="lead" style="margin-top:8px">
+    <li>Krov leži direktno na ploči (bez nadzida), pa je svijetla visina na sjevernoj i južnoj ivici ~0,2 m, a pod sljemenom ≈ 2,26 m (računato s krovnim paketom ~25 cm).</li>
+    <li>Isprekidane linije: visina 1,0 / 1,5 / 2,0 m. Za ostavu je korisno oko sljemena; nije stambeni prostor.</li>
+    <li>Stepenište nastavlja u istom oknu kao iz suterena: istočnim krakom gore, podest +4,53, zapadnim krakom na tavan (18 × 16,9 cm). Iznad podesta uz sjeverni zid ostaje ~1,9 m, na dolasku na tavan ~2,0 m.</li>
+    <li>Zabati na istoku i zapadu su zidani (30 cm); prozori u zabatu ili krovni prozori mogu se dodati kasnije.</li>
+  </ul>
 </main>
 
 <script>
@@ -270,7 +280,7 @@ function ddim([x, y, w, h]) {
   if (w >= h) return text(x + w / 2, y + h / 2 + .035, Math.round(w * 100), 'fd');
   return `<text class="fd" transform="translate(${(x + w / 2 + .035)*U} ${(y + h / 2)*U}) rotate(-90)">${Math.round(h * 100)}</text>`;
 }
-function stairs(x, y, w, len, area) {
+function stairs(x, y, w, len, area, note) {
   let s = rect(x, y, w, len, 'stairs');
   const sp = .2, fw = (w - sp) / 2, n = 8, td = .30, top = y + len - n * td;
   for (let i = 0; i < n; i++) {
@@ -279,7 +289,7 @@ function stairs(x, y, w, len, area) {
   }
   s += rect(x + fw, top, sp, n * td, 'wall');
   s += text(x + w / 2, y + (top - y) / 2 + .02, 'Stepenište', 'tiny') + text(x + w / 2, y + (top - y) / 2 + .24, area, 'tiny');
-  s += `<text class="fn" transform="translate(${(x + fw + sp + fw / 2 + .05)*U} ${(top + n * td / 2)*U}) rotate(-90)">9 × 16,67 cm · 8 × 30 cm</text>`;
+  s += `<text class="fn" transform="translate(${(x + fw + sp + fw / 2 + .05)*U} ${(top + n * td / 2)*U}) rotate(-90)">${note || '9 × 16,67 cm · 8 × 30 cm'}</text>`;
   return s;
 }
 // AB stub (kvadrat s križem) i visinska kota
@@ -460,7 +470,7 @@ function mkUpper(o) {
   }
   glass.push(B === 'parents' ? [0, .90, .30, 1.20] : [0, 1.20, .30, 1.40], [0, r2((T ? 3.95 : 4.05) - sh), .30, .60], [10.70, 2.10, .30, .60], [10.70, r2(4.10 - sh), .30, .70]);
   labels.push([2.05, r2(2.78 - sh / 2), 'Roditelji', m2(par, niche) + ' s proširenjem'], [OP ? 5.45 : 4.30, r2(4.50 - sh), 'Hodnik', m2(hall)]);
-  tiny.push([1.90 + PX, N(1.40), 'krevet'], OP ? [2.15, r2(nS - .27), 'ormar'] : [1.80, r2(4.50 - sh), 'ormar'], [3.40, 2.36, 'dimnjak'], [8.18, 4.02, 'ograda']);
+  tiny.push([1.90 + PX, N(1.40), 'krevet'], OP ? [2.15, r2(nS - .27), 'ormar'] : [1.80, r2(4.50 - sh), 'ormar'], [3.40, 2.36, 'dimnjak'], [8.15, 4.05, '↑ tavan']);
   gaps.push([bed, 'S', 1.15], [bed, 'W']);
   info.par = m2(par, niche);
   if (o.parExit) D([3.05, 0, .80, nw], [3.85, nw, 3.85, r2(nw + .80), 3.05, nw]);               // izlaz iz spavaće na terasu iza kuće (sjever)
@@ -543,9 +553,39 @@ function mkUpper(o) {
     padS: balc.some(b => b[1] >= 9) ? .9 : 0, padW: balc.some(b => b[0] < 0) ? 1.2 : 0,
     xdims: [[3.60, N(.47), fmt(par[2])], [r2(4.44 + dx), LS ? 2.15 : 1.80, fmt(dN), 1], [.47, r2(4.00 - sh), fmt(nS - nw), 1],
             ...(OP ? [[2.30, r2(yN - .07), fmt(xw - .30)]] : [[2.75, r2(yN - .07), '2,40'], [1.20, nS - .07, '1,80'], [2.04, r2(4.45 - sh), fmt(nS - yN), 1]])],
-    stairs: [6.55, nw, 2.10, r2(3.80 - nw), (2.10 * (3.80 - nw)).toFixed(2).replace('.', ',') + ' m²'], chim: [[3.65, 2.40, .70, .40]], rail: [7.70, 3.80, 8.65, 3.80],
+    stairs: [6.55, nw, 2.10, r2(3.80 - nw), (2.10 * (3.80 - nw)).toFixed(2).replace('.', ',') + ' m²'], chim: [[3.65, 2.40, .70, .40]],
     top: [[.30, xw, fmt(par[2])], [nx[0], 6.35, fmt(nx[2])], [6.55, 8.65, '2,10'], [8.85, 10.70, '1,85']],
     bottom, right: [[nw, yN, fmt(dN)], [yC, yW, fmt(r2(yW - yC))], [yS, 8.70, fmt(dS)]],
+  };
+}
+
+// ---------- potkrovlje: neuređen tavan bez nadzida, dvovodni krov 25° (sljeme istok–zapad), pod na stropu prizemlja +6,05 ----------
+function mkAttic() {
+  const tg = Math.tan(25 * Math.PI / 180), pk = .07;                              // krov: streha 50 cm, ivica krova 18 cm iznad ploče, paket ~25 cm
+  const hAt = d => (d + .5) * tg - pk, dAt = h => +((h + pk) / tg - .5).toFixed(2);   // svijetla visina na udaljenosti d od fasade (sjever / jug)
+  const st = [6.55, .30, 2.10, 3.50], hole = st[2] * st[3], net = 10.40 * 9.00 - hole;
+  const d15 = dAt(1.5), use = 10.40 * (9 - 2 * d15) - st[2] * Math.max(0, st[1] + st[3] - d15);
+  const m2 = v => v.toFixed(1).replace('.', ',') + ' m²', R = n => +n.toFixed(2);
+  let extra = `<rect x="${-.30 * U}" y="${-.50 * U}" width="${11.60 * U}" height="${10.00 * U}" class="ubeam" style="fill:none;stroke-width:2"/>`;   // streha
+  const lines = [];
+  for (const h of [1.0, 1.5, 2.0]) { const d = dAt(h); lines.push([d, h], [R(9 - d), h]); }
+  for (const [y, h] of lines) {
+    extra += line(.30, y, 10.70, y, 'ubeam');
+    extra += text(9.60, y - .06, 'h = ' + fmt(h) + ' m', 'wd');
+  }
+  extra += line(.30, 4.50, 10.70, 4.50, 'beam') + text(9.60, 4.44, 'sljeme · h ≈ ' + fmt(R(hAt(4.5))) + ' m', 'wd');
+  // ograda oko otvora: zapad, istok, između krakova i južna ivica istočnog kraka (krak iz prizemlja dolazi zapadnom polovinom, ka jugu)
+  for (const l of [[6.50, .30, 6.50, 3.80], [8.70, .30, 8.70, 3.85], [7.60, 1.40, 7.60, 3.85], [7.60, 3.85, 8.70, 3.85]]) extra += line(...l, 'swing');
+  extra += text(9.25, 2.20, 'ograda', 'tiny');
+  return {
+    W: 11.0, H: 9.0, hill: '▲ sjever',
+    rooms: [[.30, 0, 10.40, 9.00]], walls: [], glass: [], doors: [], furn: [], fh: [], fk: [], gaps: [],
+    stairs: [...st, (hole).toFixed(2).replace('.', ',') + ' m²', '9 × 16,94 cm · 8 × 30 cm'], chim: [[3.65, 2.40, .70, .40]],
+    labels: [[2.60, 5.35, 'Tavan (neuređen)', 'neto ' + m2(net), 'h ≥ 1,50 m: ' + m2(use)]],
+    tiny: [[7.05, 4.05, '↓ dolazak'], [5.50, .22, 'krov leži na ploči (bez nadzida)'], [5.50, 8.86, 'krov leži na ploči (bez nadzida)'], [5.50, 9.72, 'streha 50 cm']],
+    skipDims: [0], extra,
+    top: [[.30, 10.70, '10,40']], bottom: [], right: [0, ...lines.filter(([y]) => y < 4.5).map(([y]) => y), 4.5].map((y, i, a) => [a[i - 1], y, fmt(R(y - a[i - 1]))]).slice(1),
+    info: { net, use, d15 },
   };
 }
 
@@ -718,6 +758,8 @@ document.getElementById('svg-bank').innerHTML = (() => {
   return one(360, 'wall') + one(770, 'slope');
 })();
 document.getElementById('svg-ground').innerHTML = render(plans.ground);
+plans.attic = mkAttic();
+document.getElementById('svg-attic').innerHTML = render(plans.attic);
 
 // ---------- 3D prikaz etaže (WebGL, bez biblioteka); model se gradi iz istih podataka kao 2D crtež ----------
 // opt.down: stepenište se s ove etaže spušta (prizemlje); inače se penje (suteren). opt.labels: dodatni natpisi.
@@ -1214,6 +1256,7 @@ function initReal() {
     ground: { P: PG, y0: 0, labels: [...PG.labels.map(l => l.slice(0, 3)), [9.85, 1.6, 'Kupatilo 1'], [7.6, 1.0, 'Stepenište']],
               res: view3d(PG, 'real-g', { headless: true, full: true, wallH: FH - .25, allSteps: true, closedExt: true }) },
     upper: UP.B,
+    attic: { P: plans.attic, y0: FH + 3.05, labels: [[2.6, 4.5, 'Tavan']] },          // neuređen tavan, pod na stropu prizemlja
   };
 
   // ---------- renderer ----------
@@ -1535,11 +1578,24 @@ function initReal() {
   }
   const groups = { ground: buildFloor(FLOORS.ground) };
   for (const k in UP) UP[k].group = buildFloor(UP[k]);
+  // stepenice prizemlje → tavan (+3,00 → +6,05): istočni krak gore ka sjeveru, podest, zapadni krak ka jugu; 18 visina
+  for (const k in UP) {
+    const [sx, sy, sw, sL] = UP[k].P.stairs, sp = .2, fw = (sw - sp) / 2, n = 8, td = .3, top = sy + sL - n * td, rs = 3.05 / 18, B = makeBufs(), d = .012;
+    const step = (x0, x1, yt, z0, z1, nose) => { boxInto(B, [x0, x1, yt - .3, yt, z0, z1], FH, n => n[1] > .5 ? 'stone' : 'stone'); boxInto(B, [x0 - d, x1 + d, yt - .02, yt + d, nose - d, nose + d], FH, () => 'stairEdge'); };
+    boxInto(B, [sx, sx + sw, 9 * rs - .15, 9 * rs, sy, top], FH, () => 'stone');                                      // podest
+    boxInto(B, [sx - d, sx + sw + d, 9 * rs - .02, 9 * rs + d, top - d, top + d], FH, () => 'stairEdge');
+    for (let i = 0; i < n; i++) {
+      const z0 = top + i * td;
+      step(sx + fw + sp, sx + sw, (n - i) * rs, z0, z0 + td, z0 + td);                                                   // istočni krak
+      step(sx, sx + fw, 9 * rs + (i + 1) * rs, z0, z0 + td, z0);                                                         // zapadni krak
+    }
+    UP[k].ust = new THREE.Group(); toGroup(B, UP[k].ust); scene.add(UP[k].ust);
+  }
 
   // ---------- strop prizemlja (+6,05), krov i dimnjak: četvorovodni / dvovodni 25°, ravni (ploča 5° ka sjeveru), atika po presjeku arhitekte ----------
   const W = PG.W, H = PG.H, ye = FH + 3.05, o = .5, pitch = 25 * Math.PI / 180, rise = (H / 2 + o) * Math.tan(pitch), ry = ye + .18 + rise;
   const roof = new THREE.Group(); scene.add(roof); groups.roof = roof;
-  const roofs = {}, tileMeshes = []; for (const k of ['hip', 'gable', 'slab', 'para']) { roofs[k] = new THREE.Group(); roof.add(roofs[k]); }
+  const roofs = {}, tileMeshes = [], skinMeshes = []; for (const k of ['hip', 'gable', 'slab', 'para']) { roofs[k] = new THREE.Group(); roof.add(roofs[k]); }
   {
     const [cx, cz, cw, cd] = PU.chim[0];
     const chimney = (B, top) => { boxInto(B, [cx, cx + cw, ye - .3, top, cz, cz + cd], 0, () => 'chimney'); boxInto(B, [cx - .05, cx + cw + .05, top, top + .06, cz - .05, cz + cd + .05], 0, () => 'concrete'); };
@@ -1549,8 +1605,18 @@ function initReal() {
     const lamps = (B, yAt, list = dl) => { for (const [x, z] of list) { const y = yAt(z); boxInto(B, [x - .05, x + .05, y - .015, y, z - .05, z + .05], 0, () => 'glow'); } };
     const nrm = v => { const l = Math.hypot(...v); return v.map(c => c / l); };
     const B = makeBufs();
-    boxInto(B, [0, W, ye - .25, ye, 0, H], 0, n => n[1] < -.5 ? 'ceiling' : n[1] > .5 ? 'concrete' : 'facade');   // strop, isti za sve krovove
+    const sl = n => n[1] < -.5 ? 'ceiling' : n[1] > .5 ? 'concrete' : 'facade';
+    const [hx, , hw] = PU.stairs, hy = Math.min(...Object.values(UP).map(u => u.P.stairs[1])), hz = 3.80;   // otvor za stepenište na tavan
+    for (const b of [[0, hx, 0, H], [hx + hw, W, 0, H], [hx, hx + hw, 0, hy], [hx, hx + hw, hz, H]]) boxInto(B, [b[0], b[1], ye - .25, ye, b[2], b[3]], 0, sl);   // strop, isti za sve krovove
     toGroup(B, roof);
+    // tavan: ograda oko otvora (zapad, istok, između krakova, južna ivica istočnog kraka)
+    const BA = makeBufs(), rail = (x0, x1, z0, z1) => {
+      boxInto(BA, [x0 - .025, x1 + .025, ye + .96, ye + 1.0, z0 - .025, z1 + .025], 0, () => 'frame');
+      const L = Math.max(x1 - x0, z1 - z0), nP = Math.max(1, Math.round(L / 1.1));
+      for (let i = 0; i <= nP; i++) { const t = i / nP, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; boxInto(BA, [x - .02, x + .02, ye, ye + .96, z - .02, z + .02], 0, () => 'frame'); }
+    };
+    rail(hx - .05, hx - .05, hy + .3, hz); rail(hx + hw + .05, hx + hw + .05, hy + .3, hz + .05); rail(hx + 1.05, hx + 1.05, 1.4, hz + .05); rail(hx + 1.05, hx + hw + .05, hz + .05, hz + .05);
+    groups.attic = new THREE.Group(); toGroup(BA, groups.attic); roof.add(groups.attic);
 
     { // kosi: četvorovodni, crijep
     const B = makeBufs();
@@ -1604,6 +1670,22 @@ function initReal() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, MAT.roof); m.castShadow = m.receiveShadow = true; roofs.gable.add(m); tileMeshes.push(m);
+    const BU = makeBufs(), yU = z => yR(z) - .05, sn = Math.sin(pitch);
+    quad(BU, 'membrane', [[0, yU(za), za], [W, yU(za), za], [W, yU(zr), zr], [0, yU(zr), zr]], nrm([0, -cs, sn]), [0, 2]);   // folija ispod crijepa
+    quad(BU, 'membrane', [[0, yU(zr), zr], [W, yU(zr), zr], [W, yU(zb), zb], [0, yU(zb), zb]], nrm([0, -cs, -sn]), [0, 2]);
+    const skin = new THREE.Group(); toGroup(BU, skin); roofs.gable.add(skin); skinMeshes.push(m, skin);
+    const BI = makeBufs(), yI = z => yR(z) - .26;
+    for (const [x, nx] of [[.3, 1], [W - .3, -1]]) {                                // unutrašnje strane zabata (blok, neožbukano)
+      quad(BI, 'concrete', [[x, ye, 0], [x, ye, H], [x, yI(H), H], [x, yI(0), 0]], [nx, 0, 0], [2, 1]);
+      quad(BI, 'concrete', [[x, yI(0), 0], [x, yI(H), H], [x, yr - .26, zr], [x, yr - .26, zr]], [nx, 0, 0], [2, 1]);
+    }
+    boxInto(BI, [0, W, yr - .42, yr - .2, zr - .08, zr + .08], 0, () => 'oak');        // sljemenjača
+    toGroup(BI, roofs.gable);
+    const L = (zr - za) / cs, rg = new THREE.BoxGeometry(.08, .16, L);
+    for (let x = .2; x < W; x += .9) for (const sgn of [-1, 1]) {                    // rogovi na ~90 cm
+      const r = new THREE.Mesh(rg, MAT.oak), zc = sgn < 0 ? (za + zr) / 2 : (zr + zb) / 2;
+      r.position.set(x, yR(zc) - .06 - .08 / cs, zc); r.rotation.x = sgn * pitch; r.castShadow = r.receiveShadow = true; roofs.gable.add(r);
+    }
     }
 
     { // ravni: tanka ploča 25 cm s opšivom, prepust 50 cm, pad 5° ka sjeveru; fasada se diže do ploče (sjever 30 cm, sa strane klin)
@@ -1808,13 +1890,14 @@ function initReal() {
   const HOME = {
     house: [new THREE.Vector3(-7.5, 4.4, 22), new THREE.Vector3(W / 2 - .5, 2.5, H / 2)],
     upper: [new THREE.Vector3(-4.5, 17, 17), new THREE.Vector3(W / 2, FH, H / 2)],
+    attic: [new THREE.Vector3(-5, 18.5, 16), new THREE.Vector3(W / 2, FH + 3.05, H / 2)],
     ground: [new THREE.Vector3(-4.5, 14, 17), new THREE.Vector3(W / 2, 0, H / 2)],
   };
   let mode = 'house', room = null, saved = null;
 
   // ---------- natpisi soba (klik: pogled iz sobe) ----------
   const spans = [];
-  for (const [fk, F, v] of [['ground', FLOORS.ground, null], ...Object.entries(UP).map(([k, F]) => ['upper', F, k])]) for (const l of F.labels) {
+  for (const [fk, F, v] of [['ground', FLOORS.ground, null], ...Object.entries(UP).map(([k, F]) => ['upper', F, k]), ['attic', FLOORS.attic, null]]) for (const l of F.labels) {
     const e = document.createElement('span'); e.textContent = l[2]; labBox.appendChild(e);
     e.title = 'Pogled iz sobe'; e.setAttribute('role', 'button'); e.onclick = () => enter(fk, l);
     spans.push({ e, fk, l, v });
@@ -1839,13 +1922,17 @@ function initReal() {
   const setVis = () => {
     const fk = room && room.fk;
     for (const k in UP) UP[k].group.visible = k === vr && (mode !== 'ground' || fk === 'ground');   // u sobi suterena prizemlje daje strop
-    groups.roof.visible = mode === 'house' || fk === 'upper';
+    groups.roof.visible = mode === 'house' || mode === 'attic' || fk === 'upper' || fk === 'attic';
+    groups.attic.visible = mode === 'attic' || fk === 'attic' || fk === 'upper';
+    for (const q of skinMeshes) q.visible = !(mode === 'attic' && !room);
+    for (const k in UP) UP[k].ust.visible = UP[k].group.visible;
     renderer.shadowMap.needsUpdate = true;
   };
   const btns = [...wrap.querySelectorAll('[data-mode]')], br = document.getElementById('r3d-reset');
   const setMode = m => {
     if (room) leave(false);
     mode = m; btns.forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    if (m === 'attic' && roofK !== 'gable') setRoof('gable');                       // tavan postoji samo pod dvovodnim krovom
     const k = Math.max(1, 1.2 * cv.clientHeight / Math.max(1, cv.clientWidth));        // uži ekran → dalja kamera
     controls.target.copy(HOME[m][1]); camera.position.copy(HOME[m][0]).sub(HOME[m][1]).multiplyScalar(k).add(HOME[m][1]); controls.update(); setVis(); redraw();
   };
@@ -1857,7 +1944,8 @@ function initReal() {
   };
   vbtns.forEach(b => b.onclick = () => setVar(b.dataset.var));
   const rbtns = [...wrap.querySelectorAll('[data-roof]')];                         // krov: četvorovodni / dvovodni / ravni / atika
-  const setRoof = k => { for (const r in roofs) roofs[r].visible = r === k; rbtns.forEach(b => b.classList.toggle('on', b.dataset.roof === k)); renderer.shadowMap.needsUpdate = true; redraw(); };
+  let roofK = 'gable';
+  const setRoof = k => { roofK = k; for (const r in roofs) roofs[r].visible = r === k; rbtns.forEach(b => b.classList.toggle('on', b.dataset.roof === k)); renderer.shadowMap.needsUpdate = true; redraw(); };
   rbtns.forEach(b => b.onclick = () => setRoof(b.dataset.roof));
   const tbtns = [...wrap.querySelectorAll('[data-tile]')];                         // crijep: tamni / mediteran
   const setTile = k => { for (const m of tileMeshes) m.material = k === 'med' ? MAT.roofMed : MAT.roof; MAT.ridge.color.set(k === 'med' ? '#a2482a' : '#2e3134');
