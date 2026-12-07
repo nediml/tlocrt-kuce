@@ -162,6 +162,11 @@
           <button type="button" data-light="day">Dan</button>
           <button type="button" data-light="eve">Veče</button>
         </div></div>
+      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Ljudi">Ljudi</button>
+        <div class="dd-menu">
+          <button type="button" data-people="on">Prikaži</button>
+          <button type="button" data-people="off">Sakrij</button>
+        </div></div>
       <button id="r3d-reset" type="button">Reset pogleda</button>
       <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
       <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
@@ -187,7 +192,7 @@
     sync();
   })();
   </script>
-  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Potkrovlje: neuređen tavan bez nadzida, pod na stropu prizemlja (+6,05), strmo stepenište s istočnog kraja hodnika, prozori na zabatima; u prikazu Potkrovlje crijep je sakriven pa se vide rogovi (samo dvovodni krov). Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
+  <p class="lead" style="margin-top:8px">Pretpostavke, nisu od arhitekte: krov po izboru – četvorovodni ili dvovodni (sljeme istok–zapad) 25° s prepustom 50 cm, ravni (tanka ploča s padom 5° ka sjeveru i prepustom 50 cm) ili atika po presjeku arhitekte (ploča strši 55 cm, atika do +7,31, iza nje krov od +7,10 na sjeveru do +6,25 na jugu); crijep po izboru: tamni ili mediteran (terakota); strop sprata +6,05; ivice stepenica istaknute narandžasto; izgled po referentnoj slici (krem žbuka, kamena obloga na punim stubovima suterena i na dimnjaku, tamni crijep, antracit prozori, zavjese, žardinjere, bašta, rasvjeta uveče); unutra parket, keramika, tepih u mesdžidu; teren po kotama sa situacije, pojednostavljeno (±0,00 suterena ≈ 438,60, prizemlje ≈ 441,60; ravno na jugu i zapadu). Vanjsko uređenje po situaciji arhitekte od 30. 11.: sjeverni plato širok 2,0 m u nivou prizemlja (izlaz iz vešeraja), istočna staza 2,05 m u nivou suterena, uz nju zid i vanjsko stepenište 1,85 m (13 gazišta) do platoa. Iza platoa je teren ~1,1 m viši: dugmad <b>Potporni zid</b> / <b>Škarpa</b> pokazuju dva načina da se to riješi; crvena traka je sjeverna međa. Potkrovlje: neuređen tavan bez nadzida, pod na stropu prizemlja (+6,05), strmo stepenište s istočnog kraja hodnika, prozori na zabatima; u prikazu Potkrovlje crijep je sakriven pa se vide rogovi (samo dvovodni krov). Ljudi su stilizovane figure (odrasli 1,66–1,80 m, dijete 1,30 m) za mjerilo; meni <b>Ljudi</b> ih sakriva. Dan: popodnevno sunce s jugozapada; Veče: zalazak na zapadu.</p>
 
   <h2>Pozicija na parceli</h2>
   <div class="plan"><svg id="svg-site" viewBox="95 10 1100 1220" role="img" aria-label="Pozicija kuće na parceli"></svg></div>
@@ -1886,6 +1891,58 @@ function initReal() {
     scene.add(inst(cylGeo, MAT.trunk, tr), blobs(cr, MAT.leaves), blobs(crD, MAT.leavesD));
   }
 
+  // ---------- ljudi: stilizovane figure bez lica (mjerilo); stoji / sjedi, lice ka +z prije rotacije ----------
+  const people = [];
+  {
+    const G = {
+      leg: new THREE.CylinderGeometry(.08, .062, 1, 10), shoe: new THREE.BoxGeometry(.1, .065, .23), hip: new THREE.SphereGeometry(1, 14, 10),
+      torso: new THREE.CapsuleGeometry(.17, .34, 5, 12), neck: new THREE.CylinderGeometry(.045, .05, .12, 8), head: new THREE.SphereGeometry(.105, 16, 12),
+      arm: new THREE.CapsuleGeometry(.052, .5, 4, 8), hand: new THREE.SphereGeometry(.048, 10, 8),
+    };
+    const mc = new Map(), M = c => { if (!mc.has(c)) mc.set(c, S({ color: c, roughness: .85 })); return mc.get(c); };
+    const person = ({ x, y, z, rot = 0, h = 1.75, pose = 'stand', seat = .45, shirt, pants, skin = '#d9b08c', hair = '#3b2a20', shoes = '#2b2b2b' }) => {
+      const g = new THREE.Group(), sc = h / 1.75, add = (geo, mat, px, py, pz, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => {
+        const m = new THREE.Mesh(geo, M(mat)); m.position.set(px, py, pz); m.scale.set(sx, sy, sz); m.rotation.set(rx, 0, rz); m.castShadow = m.receiveShadow = true; g.add(m); };
+      const sit = pose === 'sit', P = sit ? seat / sc : .9;                       // visina kukova (lokalno)
+      for (const sx of [-1, 1]) {
+        const lx = sx * .09;
+        if (sit) {
+          const L = Math.min(P, .47);
+          add(G.leg, pants, lx, P, .21, 1, .44, 1, Math.PI / 2);                                    // natkoljenica
+          add(G.leg, pants, lx, P - L / 2, .43, 1, L, 1);                                           // potkoljenica
+          add(G.shoe, shoes, lx, P - L + .035, .49);
+          add(G.arm, shirt, sx * .2, P + .3, .1, 1, 1, 1, -.55);                                    // ruke naprijed, na krilu
+          add(G.hand, skin, sx * .19, P + .1, .27);
+        } else {
+          add(G.leg, pants, lx, .47, 0, 1, .82, 1);
+          add(G.shoe, shoes, lx, .035, .04);
+          add(G.arm, shirt, sx * .23, P + .23, 0, 1, 1, 1, 0, sx * .07);
+          add(G.hand, skin, sx * .25, P - .08, 0);
+        }
+      }
+      add(G.hip, pants, 0, P + .03, sit ? .03 : 0, .185, .12, .14);
+      add(G.torso, shirt, 0, P + .31, 0, 1, 1, .8);
+      add(G.neck, skin, 0, P + .57, 0);
+      add(G.head, skin, 0, P + .7, .005, 1, 1.12, 1);
+      add(G.head, hair, 0, P + .745, -.022, 1.04, .9, 1.04);
+      g.scale.setScalar(sc); g.position.set(x, y, z); g.rotation.y = rot; people.push(g); return g;
+    };
+    const E = Math.PI / 2, Wd = -Math.PI / 2, N = Math.PI;                       // smjer pogleda: istok, zapad, sjever (0 = jug)
+    // suteren: kuhinja, garnitura, trpezarija
+    groups.ground.add(
+      person({ x: 2.3, y: 0, z: 3.9, rot: N, h: 1.68, shirt: '#b5485d', pants: '#3d4a5c', hair: '#5a3a24' }),
+      person({ x: 4.15, y: 0, z: 6.45, rot: E, h: 1.8, pose: 'sit', shirt: '#4f6d7a', pants: '#2f3437' }),
+      person({ x: 2.47, y: 0, z: 7.5, rot: Wd, h: 1.3, pose: 'sit', shirt: '#e3a33b', pants: '#45506b', hair: '#6b4a2e' }));
+    // prizemlje (obje varijante): hodnik, ispred strmog stepeništa
+    for (const k in UP) UP[k].group.add(person({ x: 8.15, y: FH, z: UP[k].P.ladder.y - .42, rot: E - .25, h: 1.78, shirt: '#6e8b5a', pants: '#3a3a3a', skin: '#c99a76', hair: '#1f1a17' }));
+    // tavan: pod sljemenom
+    groups.attic.add(person({ x: 6.3, y: FH + 3.05, z: 3.95, rot: E + .35, h: 1.75, shirt: '#8a6d4f', pants: '#34495e', hair: '#2a211c' }));
+    // terasa: dvoje u razgovoru
+    const out = new THREE.Group(); scene.add(out);
+    out.add(person({ x: 4.6, y: 0, z: 10.9, rot: E - .3, h: 1.66, shirt: '#e8e2d6', pants: '#7a5c48', hair: '#4a3020' }),
+            person({ x: 5.5, y: 0, z: 10.75, rot: Wd + .25, h: 1.8, shirt: '#2e4a6b', pants: '#c9bfa8', skin: '#c99a76', hair: '#151210' }));
+  }
+
   // ---------- nebo, sunce, ambijent: Dan (popodne, jugozapad) ili Veče (zalazak na zapadu, upaljena svjetla) ----------
   const LIGHT = {
     day: { el: 34, az: -40, sky: [5, 1.2, .004, .8], sun: ['#fff0d8', 3.2], hemi: ['#d5e6ff', '#7a6a55', .35], env: .45, fog: '#d9e1e8', exp: .95, glow: 0, inside: 0 },
@@ -1999,6 +2056,9 @@ function initReal() {
   const lbtns = [...wrap.querySelectorAll('[data-light]')];                       // Dan / Veče
   const setLight = k => { applyLight(k); lbtns.forEach(b => b.classList.toggle('on', b.dataset.light === k)); redraw(); };
   lbtns.forEach(b => b.onclick = () => setLight(b.dataset.light));
+  const pbtns = [...wrap.querySelectorAll('[data-people]')];                      // ljudi: prikaži / sakrij
+  const setPeople = k => { for (const g of people) g.visible = k === 'on'; pbtns.forEach(b => b.classList.toggle('on', b.dataset.people === k)); renderer.shadowMap.needsUpdate = true; redraw(); };
+  pbtns.forEach(b => b.onclick = () => setPeople(b.dataset.people));
   const bbtns = [...wrap.querySelectorAll('[data-bank]')];                        // sjeverni plato: potporni zid / škarpa
   const setBank = (k, look) => {
     for (const q in bankG) bankG[q].visible = q === k; bbtns.forEach(b => b.classList.toggle('on', b.dataset.bank === k));
@@ -2085,8 +2145,8 @@ function initReal() {
     camera.aspect = w / h; camera.updateProjectionMatrix(); redraw();
   }
   new ResizeObserver(resize).observe(cv);
-  resize(); setMode('house'); setVar('B'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('wall');
-  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, redraw };   // za provjeru
+  resize(); setMode('house'); setVar('B'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('wall'); setPeople('on');
+  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, redraw };   // za provjeru
 }
 </script>
 </body>
