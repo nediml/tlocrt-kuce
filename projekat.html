@@ -177,7 +177,7 @@
     sync();
   })();
   </script>
-  <p class="lead" style="margin-top:8px">Mjere, otvori, kote i krov su iz projekta. Pretpostavke za prikaz: boje i materijali (fasada u svijetloj žbuci, trapezni lim antracit), raspored FN panela, shematska drvena konstrukcija tavana te teren i plato oko kuće po situaciji.</p>
+  <p class="lead" style="margin-top:8px">Mjere, otvori, kote i krov su iz projekta. Pretpostavke za prikaz: boje i materijali (fasada u svijetloj žbuci, trapezni lim antracit), raspored FN panela, shematska drvena konstrukcija tavana, teren i plato oko kuće po situaciji, a brda i kuće u daljini su samo pozadina. Namještaj je prijedlog za prikaz, nije dio projekta.</p>
 
   <h2>Situacija – pozicija na parceli</h2>
   <div class="plan"><svg id="svg-site" viewBox="95 10 1100 1220" role="img" aria-label="Pozicija kuće na parceli"></svg></div>
@@ -196,10 +196,10 @@
     </div>
   </div>
 
-  <h2 id="suteren">Osnova suterena <small>gotov pod +0,10 · neto 81,90 m², bruto 99,00 m² · sjeverni zid ukopan (40 cm)</small></h2>
+  <h2 id="suteren">Osnova suterena <small>gotov pod +0,10 · neto 81,90 m², bruto 99,00 m² · sjeverni zid ukopan (40 cm) · namještaj je prijedlog, nije dio projekta</small></h2>
   <div class="plan"><svg id="svg-ground" viewBox="-110 -150 1330 1250" role="img" aria-label="Osnova suterena"></svg></div>
 
-  <h2 id="prizemlje">Osnova prizemlja <small>gotov pod +3,10 · neto 81,21 m², bruto 99,00 m²</small></h2>
+  <h2 id="prizemlje">Osnova prizemlja <small>gotov pod +3,10 · neto 81,21 m², bruto 99,00 m² · namještaj je prijedlog, nije dio projekta</small></h2>
   <div class="plan"><svg id="svg-upper" viewBox="-110 -150 1330 1250" role="img" aria-label="Osnova prizemlja"></svg></div>
   <ul class="lead" style="margin-top:8px">
     <li>Iz spavaće sobe i vešeraja vrata (80 cm) vode na sjeverni plato, koji je u nivou prizemlja.</li>
@@ -404,8 +404,8 @@ const plans = {
     ],
     furn: [], fh: [], fk: [], gaps: [],
     labels: [
-      [2.30, 1.10, 'Kotlovnica', 'zaklon', '9,42 m²'], [5.45, 1.40, 'Ostava', '4,80 m²'],
-      [3.60, 6.40, 'Dnevni boravak', 's kuhinjom i trpezarijom', '39,88 m²'],
+      [1.60, 1.90, 'Kotlovnica', 'zaklon', '9,42 m²'], [5.45, 1.40, 'Ostava', '4,80 m²'],
+      [5.30, 4.15, 'Dnevni boravak', 's kuhinjom i trpezarijom', '39,88 m²'],
       [9.40, 4.10, 'Ulazni hol', '6,00 m²'], [9.18, 6.65, 'Mesdžid', 'radna soba', '10,22 m²'],
     ],
     tiny: [[3.90, 9.40, 'izlaz'], [8.80, 9.40, 'izlaz'], [11.28, 3.58, 'ulaz'], [-.18, 1.85, 'izlaz'],
@@ -449,7 +449,7 @@ const plans = {
     ],
     furn: [], fh: [], fk: [], gaps: [],
     labels: [
-      [2.30, 2.30, 'Spavaća soba 1', '19,34 m²'], [5.45, 1.60, 'Vešeraj', '5,94 m²'], [9.78, 1.60, 'Kupatilo 2', '6,10 m²'],
+      [2.30, 2.30, 'Spavaća soba 1', '19,34 m²'], [5.55, 2.30, 'Vešeraj', '5,94 m²'], [10.10, 1.30, 'Kupatilo 2', '6,10 m²'],
       [6.00, 4.45, 'Hol', '8,30 m²'], [2.85, 6.85, 'Dječija soba 1', '17,09 m²'], [8.15, 6.85, 'Dječija soba 2', '17,09 m²'],
     ],
     lab3: [[7.6, 1.2, 'Stepenište']],
@@ -466,6 +466,48 @@ const plans = {
     W: 11.0, H: 9.0, rooms: [[.30, .30, 10.40, 8.40]], glass: [[0, 4.20, .30, .60], [10.70, 4.20, .30, .60]], doors: [], stairs: null,
   },
 };
+// ---------- namještaj: prijedlog za prikaz, nije dio projekta. [x, y, š, d], visina, model:smjer (smjer = kamo gleda front) ----------
+// u osnovi se crtaju samo veći komadi; tepisi, lampe, slike i biljke samo u 3D
+const FURN = {
+  ground: [
+    [[3.05, .40, .80, .70], 1.4, 'boiler:S'], [[1.85, .40, 1.00, 1.00], 1.5, 'pellet:S'], [[.30, .40, .45, 1.40], 1.8, 'shelf:E'],   // kotlovnica
+    [[4.55, .40, 1.80, .45], 2.0, 'shelf:S'], [[5.95, .85, .40, 1.10], 2.0, 'shelf:W'],                                           // ostava
+    [[9.80, .40, .90, .90], .1, 'shower:NE'], [[9.15, .40, .40, .65], .4, 'wc:S'], [[8.85, 1.55, .45, .60], .85, 'vanity:E'],     // kupatilo 1
+    [[.30, 3.00, 3.90, .60], .9, 'kitchen:S'], [[1.10, 4.65, 2.10, .90], .9, 'counter:N'],                                       // kuhinja + ostrvo
+    [[1.40, 5.62, .38, .38], .66, 'stool'], [[1.96, 5.62, .38, .38], .66, 'stool'], [[2.52, 5.62, .38, .38], .66, 'stool'],
+    [[1.25, 6.40, .90, 2.00], .75, 'table'],                                                                                       // sto za 6
+    [[.75, 6.55, .45, .45], .45, 'chair:E'], [[.75, 7.18, .45, .45], .45, 'chair:E'], [[.75, 7.80, .45, .45], .45, 'chair:E'],
+    [[2.20, 6.55, .45, .45], .45, 'chair:W'], [[2.20, 7.18, .45, .45], .45, 'chair:W'], [[2.20, 7.80, .45, .45], .45, 'chair:W'],
+    [[3.60, 5.55, .95, 2.30], .7, 'sofa:E'], [[4.55, 5.55, 1.35, .90], .7, 'sofa2:S'], [[5.00, 6.85, 1.00, 1.00], .4, 'coffee'],   // garnitura
+    [[7.05, 5.60, .40, 2.20], .5, 'tv:W'], [[4.70, 6.60, 2.00, 1.60], .01, 'rug'], [[3.62, 8.02, .34, .34], 1.6, 'flamp'],
+    [[6.95, 8.20, .40, .40], 1.3, 'plant'], [[.40, 3.70, .34, .34], .9, 'plant'],
+    [[1.45, 4.85, .26, .26], 1.75, 'pend'], [[2.60, 4.85, .26, .26], 1.75, 'pend'], [[1.40, 7.30, .30, .30], 1.65, 'pend'], [[1.90, 7.30, .30, .30], 1.65, 'pend'],
+    [[5.10, 7.10, .45, .45], 0, 'ceil'], [[2.30, 1.60, .40, .40], 0, 'ceil'], [[5.30, 1.50, .35, .35], 0, 'ceil'], [[9.60, 1.60, .35, .35], 0, 'ceil'],
+    [[8.85, 3.00, .90, .45], 2.1, 'wardrobe:S'], [[10.25, 3.05, .40, .40], 1.1, 'plant'], [[9.40, 4.00, .40, .40], 0, 'ceil'],      // ulazni hol
+    [[7.75, 5.12, 1.00, .03], 1.55, 'art:N'],
+    [[10.10, 6.30, .60, 1.40], .75, 'desk:W'], [[9.55, 6.80, .45, .45], .45, 'chair:E'], [[7.65, 6.30, .35, 2.00], 2.0, 'shelf:E'],   // mesdžid
+    [[8.25, 6.45, .65, 1.15], .01, 'rug:S:2'], [[8.98, 6.45, .65, 1.15], .01, 'rug:S:2'], [[9.10, 7.10, .45, .45], 0, 'ceil'],
+  ],
+  upper: [
+    [[1.30, 3.15, 1.80, 2.00], .5, 'bed:N'], [[.80, 4.75, .42, .40], .5, 'night:N'], [[3.12, 4.75, .42, .40], .5, 'night:N'],       // spavaća
+    [[3.75, 1.15, .60, 1.30], 2.2, 'wardrobe:W'], [[3.90, 2.90, .45, 1.20], .85, 'dresser:W'], [[.45, .55, .80, .80], .85, 'arm:S'],
+    [[1.35, .45, .32, .32], 1.6, 'flamp'], [[.95, 2.70, 2.50, 1.80], .01, 'rug'], [[1.60, 5.12, 1.20, .03], 1.45, 'art:N'],
+    [[2.30, 2.40, .45, .45], 0, 'ceil'], [[.35, 1.25, .30, .30], 1.0, 'plant'],
+    [[4.55, .40, .60, .70], .9, 'sinkcab:E'], [[4.55, 1.25, .60, .60], .85, 'washer:E'], [[4.55, 1.90, .60, .60], .85, 'washer:E:d'],   // vešeraj
+    [[5.95, 1.20, .40, 1.50], 2.0, 'shelf:W'], [[5.25, 1.90, .35, .35], 0, 'ceil'],
+    [[8.85, .30, 1.80, .75], .55, 'tub:S'], [[8.85, 1.35, .65, .40], .4, 'wc:E'], [[8.85, 2.05, .55, .90], .85, 'vanity:E'],         // kupatilo 2
+    [[9.70, 1.80, .35, .35], 0, 'ceil'],
+    [[10.30, 3.95, .40, 1.00], .8, 'console:W'], [[4.62, 3.86, .38, .38], 1.2, 'plant'], [[7.60, 5.12, 1.00, .03], 1.5, 'art:N'],    // hol
+    [[6.10, 4.30, .35, .35], 0, 'ceil'], [[9.10, 4.10, .35, .35], 0, 'ceil'],
+    [[.30, 5.60, 2.00, .90], .5, 'bed:E:1'], [[.30, 6.55, .40, .40], .5, 'night:E'], [[2.55, 5.35, 1.80, .60], 2.2, 'wardrobe:S'],   // dječija 1
+    [[2.20, 8.10, 1.30, .60], .75, 'desk:N'], [[2.62, 7.52, .45, .45], .45, 'chair:S'], [[5.00, 6.40, .40, 1.20], 1.8, 'shelf:W'],
+    [[1.20, 6.85, 1.80, 1.20], .01, 'rug:S:3'], [[2.85, 6.85, .45, .45], 0, 'ceil'],
+    [[8.70, 5.60, 2.00, .90], .5, 'bed:W:2'], [[10.30, 6.55, .40, .40], .5, 'night:W'], [[6.65, 5.35, 1.80, .60], 2.2, 'wardrobe:S'],   // dječija 2
+    [[7.50, 8.10, 1.30, .60], .75, 'desk:N'], [[7.92, 7.52, .45, .45], .45, 'chair:S'], [[5.60, 6.40, .40, 1.20], 1.8, 'shelf:E'],
+    [[7.30, 6.85, 1.80, 1.20], .01, 'rug:S:3'], [[8.15, 6.85, .45, .45], 0, 'ceil'],
+  ],
+};
+for (const k in FURN) { const p = plans[k]; p.noFdim = true; for (const [r, h, kd] of FURN[k]) { p.furn.push(r); p.fh.push(h); p.fk.push(kd); } }
 
 function render(p) {
   let s = '';
@@ -482,7 +524,7 @@ function render(p) {
   if (p.rail) s += line(...p.rail, 'swing');
   p.glass.forEach(g => s += rect(...g.slice(0, 4), 'glass'));
   p.doors.forEach(d => { s += rect(...d.r, 'open'); d.s.forEach(a => s += swing(a)); if (d.l) s += line(...d.l, 'slide'); s += ddim(d.r); });
-  p.furn.forEach(f => s += rect(...f, 'furn') + fdim(f));
+  p.furn.forEach((f, i) => { if (/^(rug|ceil|pend|art|flamp|plant)/.test((p.fk || [])[i] || '')) return; s += rect(...f, 'furn') + (p.noFdim ? '' : fdim(f)); });
   s += gaps(p);
   (p.beams || []).forEach(b => s += line(...b, 'beam'));
   (p.hiwall || []).forEach(w => s += rect(...w, 'beam'));
@@ -617,7 +659,9 @@ function view3d(P, id, opt) {
   const M = { wood: hex('#b58d62'), woodD: hex('#8c6a49'), white: hex('#f3f1ec'), whiteD: hex('#d6d3cc'), top: hex('#55524e'), steel: hex('#b9bec3'),
               steelD: hex('#8a9096'), black: hex('#26262a'), screen: hex('#3b4652'), fab: hex('#7f8d9b'), fabL: hex('#9eabb8'), mat: hex('#f2eee6'),
               pil: hex('#ffffff'), duv: hex('#9fb6c9'), duv2: hex('#e3b9a4'), duv3: hex('#b5cfa8'), cer: hex('#fbfbf9'), gap: hex('#5a5148'),
-              red: hex('#b5533c'), grey: hex('#a3a6a8'), dgrey: hex('#6e7377'), mirror: hex('#cfe2ec') };
+              red: hex('#b5533c'), grey: hex('#a3a6a8'), dgrey: hex('#6e7377'), mirror: hex('#cfe2ec'),
+              rug: hex('#c9b79c'), rug2: hex('#7d3b32'), rug3: hex('#8fa3b5'), pot: hex('#b86b48'), leaf: hex('#4d6b33'), shade: hex('#fbf3e2'),
+              art1: hex('#3d6478'), art2: hex('#c8955a'), towel: hex('#e6dccb') };
   const PAL = [M.duv, M.duv2, M.duv3, M.whiteD, M.woodD, M.fab, M.red];
   function furnish(v, g, f, kind, h) {
     const [type, dir = 'S', flag] = kind.split(':'), [fx, fz, fw, fd] = f, ew = dir === 'E' || dir === 'W';
@@ -718,7 +762,9 @@ function view3d(P, id, opt) {
         break;
       case 'bed':
         b(.06, w - .06, 0, .1, .06, d - .06, M.black); b(0, w, .1, .3, 0, d, M.wood); b(.03, w - .03, .3, .5, .08, d - .02, M.mat); b(0, w, 0, 1, 0, .06, M.wood);
-        b(.12, w / 2 - .06, .5, .6, .14, .52, M.pil); b(w / 2 + .06, w - .12, .5, .6, .14, .52, M.pil); b(0, w, .38, .57, .65, d, M.duv3);
+        if (flag) b(.12, w - .12, .5, .6, .14, .52, M.pil);
+        else { b(.12, w / 2 - .06, .5, .6, .14, .52, M.pil); b(w / 2 + .06, w - .12, .5, .6, .14, .52, M.pil); }
+        b(0, w, .38, .57, .65, d, flag === '1' ? M.duv : flag === '2' ? M.duv2 : M.duv3); b(-.01, w + .01, .3, .55, d - .25, d, flag === '1' ? M.duv : flag === '2' ? M.duv2 : M.duv3);
         break;
       case 'night':
         b(.03, w - .03, 0, .05, .03, d - .05, M.black); b(0, w, .05, .5, 0, d - .02, M.wood); hline(0, w, .28, d - .02);
@@ -741,6 +787,29 @@ function view3d(P, id, opt) {
         b(.06, w - .06, .2, .55, d - .02, d - .008, M.steelD); b(.06, w / 2, .6, .78, d - .02, d - .008, M.black);
         b(.24, .36, .85, 1.6, .04, .16, M.steelD); b(.24, .36, 1.48, 1.6, -.3, .04, M.steelD);
         break;
+      case 'rug': b(0, w, 0, .012, 0, d, flag === '2' ? M.rug2 : flag === '3' ? M.rug3 : M.rug); if (flag === '2') b(.05, w - .05, .012, .014, .05, .25, M.art2); break;
+      case 'plant': b(w * .2, w * .8, 0, Math.min(.4, h * .3), d * .2, d * .8, M.pot); b(0, w, Math.min(.4, h * .3), h, 0, d, M.leaf); break;   // lišće: u 3D grm
+      case 'ceil': b(0, w, wallH - .05, wallH, 0, d, M.shade); break;                                            // plafonjera
+      case 'pend':                                                                                           // viseća lampa: gajtan, sjenilo, svijetli donji dio
+        b(w / 2 - .005, w / 2 + .005, h + .2, wallH, d / 2 - .005, d / 2 + .005, M.black); b(0, w, h + .02, h + .2, 0, d, M.black); b(.03, w - .03, h, h + .02, .03, d - .03, M.shade);
+        break;
+      case 'flamp':                                                                                          // podna lampa
+        b(w / 2 - .13, w / 2 + .13, 0, .03, d / 2 - .13, d / 2 + .13, M.black); b(w / 2 - .012, w / 2 + .012, .03, h - .3, d / 2 - .012, d / 2 + .012, M.black);
+        b(.02, w - .02, h - .32, h, .02, d - .02, M.shade); break;
+      case 'art': b(0, w, h - .36, h + .36, 0, .03, M.black); b(.05, w - .05, h - .31, h + .31, .03, .034, M.white); b(.12, w - .12, h - .24, h + .24, .034, .036, flag ? M.art2 : M.art1); break;
+      case 'stool':                                                                                          // barska stolica
+        b(w / 2 - .14, w / 2 + .14, 0, .02, d / 2 - .14, d / 2 + .14, M.black); b(w / 2 - .02, w / 2 + .02, .02, h - .05, d / 2 - .02, d / 2 + .02, M.steelD);
+        b(w / 2 - .14, w / 2 + .14, .25, .27, d / 2 - .14, d / 2 + .14, M.steelD); b(0, w, h - .05, h, 0, d, M.woodD); break;
+      case 'arm':                                                                                            // fotelja
+        for (const u of [.03, w - .07]) for (const q of [.03, d - .07]) b(u, u + .04, 0, .12, q, q + .04, M.woodD);
+        b(0, w, .12, .4, 0, d, M.fab); b(0, w, .4, h, 0, .17, M.fab); b(0, .13, .4, .62, .17, d, M.fab); b(w - .13, w, .4, .62, .17, d, M.fab);
+        b(.13, w - .13, .4, .5, .17, d - .02, M.fabL); b(.15, w - .15, .5, .8, .17, .3, M.fabL); break;
+      case 'dresser': {                                                                                      // komoda s ladicama
+        b(.03, w - .03, 0, .06, .03, d - .05, M.black); b(0, w, .06, h, 0, d - .02, M.wood);
+        for (const y of [.33, .59]) hline(0, w, y, d - .02);
+        for (const y of [.2, .46, .72]) b(w / 2 - .08, w / 2 + .08, y, y + .02, d - .02, d, M.steelD);
+        break; }
+      case 'console': b(0, w, h - .04, h, 0, d, M.woodD); legs(.02, w - .02, .02, d - .02, h - .04, .035, M.black); b(.02, w - .02, .12, .14, .04, d - .04, M.woodD); break;
       case 'washer':
         b(0, w, 0, .85, 0, d - .02, M.white); b(w / 2 - .19, w / 2 + .19, .2, .58, d - .02, d - .008, M.steelD); b(w / 2 - .14, w / 2 + .14, .25, .53, d - .02, d, M.black);
         b(.03, w - .03, .7, .8, d - .02, d - .01, M.steel);
@@ -1033,6 +1102,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 // ---------- realistični 3D po idejnom projektu (XII-2026): suteren, prizemlje, tavan, dvovodni krov 31° (three.js) ----------
 // Geometrija dolazi iz view3d(..., { headless: true }), pa uvijek prati tlocrt; ovdje se boje pretvaraju u materijale.
@@ -1069,7 +1139,7 @@ function initReal() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#d9e1e8', 50, 120);
+  scene.fog = new THREE.Fog('#d9e1e8', 70, 420);
 
   // ---------- proceduralne teksture (canvas), u ide po svjetskim metrima ----------
   let seed = 11;
@@ -1156,7 +1226,7 @@ function initReal() {
     grainNoise(g, px, 18);
   };
   const grass = (g, px) => {
-    g.fillStyle = '#5c7a37'; g.fillRect(0, 0, px, px);
+    g.fillStyle = '#62793d'; g.fillRect(0, 0, px, px);
     blotch(g, px, 60, px * .03, px * .15, 'rgba(30,50,10,.09)'); blotch(g, px, 50, px * .03, px * .12, 'rgba(190,190,90,.06)');
     for (let i = 0; i < 9000; i++) { const x = rnd() * px, y = rnd() * px; g.strokeStyle = `rgba(${rnd() < .5 ? '40,70,20' : '140,165,80'},.16)`; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - .5) * 3, y - 2 - rnd() * 4); g.stroke(); }
     grainNoise(g, px, 12);
@@ -1201,6 +1271,11 @@ function initReal() {
     grainNoise(g, px, 5);
   };
 
+  const foliage = base => (g, px) => {                                           // lišće: sitne svijetle i tamne mrlje (u 3D uz reljef)
+    g.fillStyle = base; g.fillRect(0, 0, px, px);
+    for (let i = 0; i < 1400; i++) { const x = rnd() * px, y = rnd() * px, r = 2 + rnd() * 5; g.fillStyle = rnd() < .5 ? 'rgba(10,25,5,.2)' : 'rgba(200,220,140,.12)'; g.beginPath(); g.ellipse(x, y, r, r * .6, rnd() * 3, 0, 7); g.fill(); }
+    grainNoise(g, px, 20);
+  };
   // ---------- materijali ----------
   const S = o => new THREE.MeshStandardMaterial(o);
   const MAT = {
@@ -1213,11 +1288,11 @@ function initReal() {
     glow: S({ color: '#fff4e0', emissive: '#ffcf8a', emissiveIntensity: 0, roughness: .4 }),  // lampe: svijetle samo uveče
     pot: S({ map: tex(256, 1, plain('#e4dccd', 8, .04)), roughness: .8 }),
     trunk: S({ color: '#5d4a38', roughness: 1 }),
-    olive: S({ color: '#7e8d5e', roughness: .9, flatShading: true }),
-    cypress: S({ color: '#2e4a2b', roughness: .95, flatShading: true }),
-    leaves: S({ color: '#54702f', roughness: .9, flatShading: true }),
-    leavesD: S({ color: '#43602a', roughness: .9, flatShading: true }),
-    bush: S({ color: '#3f5a2d', roughness: .9, flatShading: true }),
+    olive: S({ map: tex(256, 1, foliage('#7e8d5e')), roughness: .9 }),
+    cypress: S({ map: tex(256, 1, foliage('#2e4a2b')), roughness: .95 }),
+    leaves: S({ map: tex(256, 1, foliage('#54702f')), roughness: .9 }),
+    leavesD: S({ map: tex(256, 1, foliage('#43602a')), roughness: .9 }),
+    bush: S({ map: tex(256, 1, foliage('#3f5a2d')), roughness: .9 }),
     hydr: S({ color: '#f4f1e6', roughness: .8, flatShading: true }),
     laven: S({ color: '#8b7bbb', roughness: .9, flatShading: true }),
     flower: S({ color: '#fbfaf5', roughness: .8 }),
@@ -1260,6 +1335,7 @@ function initReal() {
     mirror: S({ color: '#e8eef0', metalness: 1, roughness: .02 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#dceef3', metalness: 0, roughness: .03, transparent: true, opacity: .16, depthWrite: false, envMapIntensity: 1.6 }),
     grass: S({ map: tex(512, 5, grass), roughness: 1 }),
+    grassV: S({ map: tex(512, 3.2, grass), roughness: 1, vertexColors: true }),       // teren: krupne promjene boje preko teksture
     paving: S({ map: tex(512, 2, pavers), roughness: .85 }),
     roof: S({ map: tex(512, 1, trapez), roughness: .42, metalness: .45 }),
     pv: S({ map: tex(512, 1, pvCells), roughness: .18, metalness: .35 }),
@@ -1267,7 +1343,28 @@ function initReal() {
     ridge: S({ color: '#2e3134', roughness: .5 }),                                       // sljeme dvovodnog: boja prati crijep
     chimney: S({ map: tex(1024, 1.6, ledge), roughness: .85 }),
   };
-  const BYKEY = { 'C.cut': 'cut', 'C.stair': 'stone', 'C.shaft': 'concrete', 'C.glass': 'glass', 'C.furn': 'oak', 'C.furnTop': 'oak',
+  const painting = cols => (g, px) => {                                           // apstraktna slika: polja boje, mekani potezi
+    g.fillStyle = cols[0]; g.fillRect(0, 0, px, px);
+    for (let i = 0; i < 14; i++) { g.fillStyle = cols[1 + (i % (cols.length - 1))]; g.globalAlpha = .35 + rnd() * .5; const w = px * (.1 + rnd() * .5), h = px * (.05 + rnd() * .3); g.fillRect(rnd() * px - w / 3, rnd() * px - h / 3, w, h); }
+    g.globalAlpha = 1; grainNoise(g, px, 10);
+  };
+  Object.assign(MAT, {
+    rugB: S({ map: tex(256, .6, weave('#c9b79c')), roughness: 1 }),
+    rugR: S({ map: tex(256, .6, weave('#7d3b32')), roughness: 1 }),
+    rugS: S({ map: tex(256, .6, weave('#8fa3b5')), roughness: 1 }),
+    terracotta: S({ map: tex(256, 1, plain('#b86b48', 10, .06)), roughness: .85 }),
+    art1: S({ map: tex(256, 1.1, painting(['#e6dfcf', '#3d6478', '#c9b48a', '#6f8f6a', '#283c4a'])), roughness: .7 }),
+    art2: S({ map: tex(256, 1.1, painting(['#efe6d6', '#c8955a', '#9c4a32', '#d9c4a0', '#5a6a54'])), roughness: .7 }),
+    plantL: S({ color: '#4f7032', roughness: .8, flatShading: true }),
+    plantD: S({ color: '#3a5a26', roughness: .8, flatShading: true }),
+    hill: S({ vertexColors: true, roughness: 1, flatShading: true }),
+  });
+  for (const [k, sc] of [['plaster', .15], ['facade', 1], ['stoneClad', 3], ['chimney', 3], ['parquet', .6], ['oak', .35], ['walnut', .35], ['paving', 2.5],
+    ['slabs', 2], ['deck', 1.5], ['tileG', 1], ['tileW', 1], ['wallTile', .8], ['grass', 2], ['grassV', 2], ['gravel', 2.5], ['concrete', .35], ['carpet', 1], ['stone', .5],
+    ['olive', 3], ['cypress', 3], ['leaves', 3], ['leavesD', 3], ['bush', 3],
+    ['fabric', 1.2], ['fabricL', 1.2], ['linen', .8], ['duvet1', .8], ['duvet2', .8], ['duvet3', .8], ['roof', .8], ['rugB', 1.5], ['rugR', 1.5], ['rugS', 1.5], ['terracotta', 1]])
+    if (MAT[k] && MAT[k].map) { MAT[k].bumpMap = MAT[k].map; MAT[k].bumpScale = sc; }
+  const BYKEY = { 'M.rug': 'rugB', 'M.rug2': 'rugR', 'M.rug3': 'rugS', 'M.pot': 'terracotta', 'M.shade': 'glow', 'M.art1': 'art1', 'M.art2': 'art2', 'M.towel': 'linen', 'C.cut': 'cut', 'C.stair': 'stone', 'C.shaft': 'concrete', 'C.glass': 'glass', 'C.furn': 'oak', 'C.furnTop': 'oak',
     'M.wood': 'oak', 'M.woodD': 'walnut', 'M.white': 'lacquer', 'M.whiteD': 'lacquerD', 'M.top': 'counter', 'M.steel': 'steel', 'M.steelD': 'steelD',
     'M.black': 'black', 'M.screen': 'screen', 'M.fab': 'fabric', 'M.fabL': 'fabricL', 'M.mat': 'linen', 'M.pil': 'linenW', 'M.duv': 'duvet1',
     'M.duv2': 'duvet2', 'M.duv3': 'duvet3', 'M.cer': 'ceramic', 'M.gap': 'gap', 'M.grey': 'greyPaint', 'M.dgrey': 'frame', 'M.mirror': 'mirror' };
@@ -1321,6 +1418,7 @@ function initReal() {
   const blobs = (list, mat, sq = 1) => inst(blobGeo, mat, list.map(q => [q[0], q[1], q[2], q[3], q[3] * (q[4] ?? sq), q[3]]));
 
   // ---------- sprat: kutije iz view3d + okviri prozora i vanjske klupčice ----------
+  const roomLights = [];                                                          // toplo svjetlo po sobi: samo uveče, samo etaža u pogledu
   function buildFloor(F) {
     const { P, y0, labels, res } = F, key = new Map(), T = P.terrace;
     Object.entries(res.C).forEach(([k, v]) => key.set(v, 'C.' + k)); Object.entries(res.M).forEach(([k, v]) => key.set(v, 'M.' + k));
@@ -1332,8 +1430,11 @@ function initReal() {
       if (nm === null) return inR(P.stairs, x, z) ? 'tileG' : 'stone';
       return /kupatilo|vešeraj/i.test(nm) ? 'tileW' : /kotlovnica|ostava|ulazni hol/i.test(nm) ? 'tileG' : /mesdžid/i.test(nm) ? 'carpet' : 'parquet';
     };
-    const B = makeBufs(), steps = [], hiw = [], hw = (P.hiwall || []).map(w => [w[0], w[0] + w[2]]);
+    const B = makeBufs(), steps = [], hiw = [], hw = (P.hiwall || []).map(w => [w[0], w[0] + w[2]]), plants = [], shades = [];
     for (const r of [...res.v, ...res.g]) {
+      const kc = key.get(r.c);
+      if (kc === 'M.leaf') { plants.push(r.b); continue; }                         // lišće sobnih biljaka: grm umjesto kutije
+      if (kc === 'M.shade') shades.push(r.b);
       if (key.get(r.c) === 'C.stair') steps.push(r.b);
       if (r.b[2] > .01 && hw.some(([a, b]) => Math.abs(r.b[0] - a) < 1e-6 && Math.abs(r.b[1] - b) < 1e-6)) hiw.push(r.b);   // zid iznad stepenica (stepenasta donja ivica)
       const dims = [r.b[1] - r.b[0], r.b[3] - r.b[2], r.b[5] - r.b[4]], thin = dims.indexOf(Math.min(...dims));
@@ -1365,7 +1466,7 @@ function initReal() {
       if (nx) for (const x of [x0, x1]) boxInto(B, [x - d, x + d, Math.min(ya, nx[2]) - d, Math.max(ya, nx[2]) + d, z1 - d, z1 + d], y0, () => 'stairEdge');
     });
     // prozori: antracit okvir s prečkama i vanjska klupčica
-    const add = (mk, b) => boxInto(B, b, y0, () => mk);
+    const add = (mk, b) => boxInto(B, b, y0, () => mk), e0 = .01;
     for (const [gx, gz, gw, gd, gb = .9, gtp = 2.2] of P.glass) {
       const along = gw > gd, len = along ? gw : gd, a0 = along ? gx : gz, mid = along ? gz + gd / 2 : gx + gw / 2, t = .055, dp = .035;
       const top = gtp + FF, bot = gb + FF, m = Math.max(0, Math.round(len / 1.2) - 1);
@@ -1377,6 +1478,38 @@ function initReal() {
       if (along && gz < e) add('sill', [gx - .03, gx + gw + .03, bot - .04, bot, -.05, 0]);
       if (!along && gx < e) add('sill', [-.05, 0, bot - .04, bot, gz - .03, gz + gd + .03]);
       if (!along && gx + gw > P.W - e) add('sill', [P.W, P.W + .05, bot - .04, bot, gz - .03, gz + gd + .03]);
+    }
+    // sokle 7 cm uz zidove (osim kupatila), štokovi unutrašnjih vrata, unutrašnje klupčice prozora
+    {
+      const isWall = (x, z) => x > 0 && x < P.W && z > 0 && z < P.H && !P.rooms.some(r => inR(r, x, z)) && !(P.stairs && inR(P.stairs, x, z))
+        && !P.doors.some(d => inR(d.r, x, z)) && !(T && inR(T, x, z));
+      P.rooms.forEach((r, i) => {
+        if (/kupatilo/i.test(named[i])) return;
+        const [rx, rz, rw, rd] = r, ds = .05, t = .012, hb = .07;
+        for (const [ax, fixed, nrm, a0, a1] of [['x', rz, -1, rx, rx + rw], ['x', rz + rd, 1, rx, rx + rw], ['z', rx, -1, rz, rz + rd], ['z', rx + rw, 1, rz, rz + rd]]) {
+          let run = null;
+          const flush = u => { if (run !== null && u - run > .1) add('lacquer', ax === 'x' ? [run, u, 0, hb, nrm < 0 ? fixed : fixed - t, nrm < 0 ? fixed + t : fixed]
+                                                                                          : [nrm < 0 ? fixed : fixed - t, nrm < 0 ? fixed + t : fixed, 0, hb, run, u]); run = null; };
+          for (let u = a0; u < a1 - 1e-6; u += ds) {
+            const um = Math.min(a1, u + ds / 2), wall = ax === 'x' ? isWall(um, fixed + nrm * .03) : isWall(fixed + nrm * .03, um);
+            if (wall && run === null) run = u; if (!wall) flush(u);
+          }
+          flush(a1);
+        }
+      });
+      for (const d of P.doors) {
+        const r = d.r, ext = r[0] < e0 || r[1] < e0 || r[0] + r[2] > P.W - e0 || r[1] + r[3] > P.H - e0; if (ext) continue;
+        const dh = (d.h || 2.05) + FF, al = r[2] > r[3], a0 = al ? r[0] : r[1], a1 = a0 + (al ? r[2] : r[3]), w0 = al ? r[1] : r[0], w1 = w0 + (al ? r[3] : r[2]);
+        const bx = (u0, u1, ya, yb, v0, v1) => add('lacquer', al ? [u0, u1, ya, yb, v0, v1] : [v0, v1, ya, yb, u0, u1]);
+        for (const [v0, v1] of [[w0 - .015, w0], [w1, w1 + .015]]) { bx(a0 - .07, a0, 0, dh + .07, v0, v1); bx(a1, a1 + .07, 0, dh + .07, v0, v1); bx(a0 - .07, a1 + .07, dh, dh + .07, v0, v1); }
+        bx(a0, a0 + .015, 0, dh, w0, w1); bx(a1 - .015, a1, 0, dh, w0, w1); bx(a0, a1, dh - .015, dh, w0, w1);
+      }
+      for (const [gx, gz, gw, gd, gb = .9] of P.glass) {
+        if (gb < .3) continue;
+        const bot = gb + FF, along = gw > gd;
+        if (along) { const zi = gz < e0 ? gz + gd : gz; add('sill', [gx - .03, gx + gw + .03, bot - .03, bot, gz < e0 ? zi : zi - .03, gz < e0 ? zi + .03 : zi]); }
+        else { const xi = gx < e0 ? gx + gw : gx; add('sill', [gx < e0 ? xi : xi - .03, gx < e0 ? xi + .03 : xi, bot - .03, bot, gz - .03, gz + gd + .03]); }
+      }
     }
     // zavjese uz ivice vanjskih otvora (iznutra), žardinjere ispod prozora sprata na jugu
     const e = .01, perim = q => q[0] < e || q[1] < e || q[0] + q[2] > P.W - e || q[1] + q[3] > P.H - e;
@@ -1393,6 +1526,25 @@ function initReal() {
     }
     const group = new THREE.Group(); toGroup(B, group); scene.add(group);
     if (flowers.length) group.add(blobs(flowers, MAT.flower, .8), blobs(flowers.map(f => [f[0] + .04, f[1] - .05, f[2] - .03, f[3] * .9]), MAT.bush, .8));
+    if (plants.length) {                                                          // sobne biljke: nekoliko nepravilnih kugli lišća iznad saksije
+      const pl = [], pd = [], st = [];
+      for (const [x0, x1, ya, yb, z0, z1] of plants) {
+        const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = (x1 - x0) / 2, h = yb - ya, n = Math.max(3, Math.round(h / .18));
+        st.push([cx, y0 + ya, cz, .012, h * .6]);
+        for (let k = 0; k < n; k++) { const q = k / n; (k % 2 ? pl : pd).push([cx + (rnd() - .5) * r * 1.1, y0 + ya + h * (.3 + .62 * q), cz + (rnd() - .5) * r * 1.1, r * (.75 - .35 * q) + .04, 1.1]); }
+      }
+      group.add(inst(cylGeo, MAT.trunk, st), blobs(pl, MAT.plantL), blobs(pd, MAT.plantD));
+    }
+    const byRoom = new Map();                                                     // jedno svjetlo po sobi, ispod njenih lampi
+    for (const [x0, x1, ya, , z0, z1] of shades) {
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, i = P.rooms.findIndex(r => inR(r, cx, cz)); if (i < 0) continue;
+      if (!byRoom.has(i)) byRoom.set(i, []); byRoom.get(i).push([cx, ya, cz]);
+    }
+    for (const [i, L] of byRoom) {
+      const r = P.rooms[i], n = L.length, x = L.reduce((a, q) => a + q[0], 0) / n, z = L.reduce((a, q) => a + q[2], 0) / n, y = Math.min(2.2, Math.min(...L.map(q => q[1])) - .15);
+      const l = new THREE.PointLight('#ffcf9c', 0, Math.max(5, Math.hypot(r[2], r[3]) * 1.2), 2); l.position.set(x, y0 + y, z); l.visible = false; group.add(l);
+      roomLights.push({ l, fk: F === FLOORS.ground ? 'ground' : 'upper', i: 3.5 + .22 * r[2] * r[3] });
+    }
     return group;
   }
   const groups = { ground: buildFloor(FLOORS.ground) };
@@ -1537,12 +1689,15 @@ function initReal() {
     const MD = 2.06 / 11;
     for (const bank of ['slope']) {
       const pos = [], uv = [], idx = [];
-      for (const z of zs) for (const x of xs) { pos.push(x, hTer(x, z, bank), z); uv.push(x, z); }
+      const col = [], gn = (x, z) => .5 + .25 * Math.sin(x * .21 + Math.cos(z * .17) * 2) + .25 * Math.sin(z * .29 - x * .07 + 1.3);
+      for (const z of zs) for (const x of xs) { pos.push(x, hTer(x, z, bank), z); uv.push(x, z); const n = gn(x, z), d = Math.hypot(x - W / 2, z - H / 2);
+        col.push(.86 + .22 * n + (d > 25 ? .05 : 0), .9 + .14 * n, .78 + .12 * n - (d > 25 ? .05 : 0)); }
       const nx = xs.length;
       for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       geo.setIndex(idx); geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, MAT.grass); m.receiveShadow = true; bankG[bank].add(m);
+      const m = new THREE.Mesh(geo, MAT.grassV); m.receiveShadow = true; bankG[bank].add(m);
       const B = makeBufs();
       if (bank === 'wall') {                                                      // betonski potporni zid na sjevernoj ivici platoa, s povratima na krajevima
         boxInto(B, [-.25, PLX + .25, PL - .5, natN(PLZ - .25) + .15, PLZ - .25, PLZ], 0, () => 'concrete');
@@ -1621,13 +1776,47 @@ function initReal() {
     scene.add(inst(cylGeo, MAT.pot, pots), inst(cylGeo, MAT.trunk, stems), blobs(crown, MAT.olive));
     const cyp = [];
     for (let z = 3; z < 17; z += 1.1) { cyp.push([-8 + rnd() * .3, -.15, z, .55, 3.4 + rnd() * .8]); cyp.push([W + 10 + rnd() * .3, hTer(W + 10, z) - .15, z, .55, 3.4 + rnd() * .8]); }
-    scene.add(inst(coneGeo, MAT.cypress, cyp));
+    const cypGeo = new THREE.LatheGeometry([[0, 0], [.55, .06], [.9, .25], [1, .45], [.85, .7], [.5, .9], [0, 1]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
+    scene.add(inst(cypGeo, MAT.cypress, cyp));
     const trees = [[-12, 18], [24, 14], [-9, -12], [21, -14], [-16, 4], [27, 2]], tr = [], cr = [], crD = [];
     for (const [x, z] of trees) {
       const y = hTer(x, z), h = 3.2 + rnd() * 1.2; tr.push([x, y - .1, z, .16, h]);
-      for (let k = 0; k < 9; k++) (k % 2 ? cr : crD).push([x + (rnd() - .5) * 2.6, y + h + (rnd() - .2) * 1.8, z + (rnd() - .5) * 2.6, 1.1 + rnd() * .6, .85]);
+      for (let k = 0; k < 34; k++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()), yy = (rnd() - .35) * 2.2, rr = 1.9 * q * (1 - Math.abs(yy) * .2);
+        (k % 2 ? cr : crD).push([x + Math.cos(a) * rr, y + h + .4 + yy, z + Math.sin(a) * rr, .55 + rnd() * .4, .9]); }
     }
     scene.add(inst(cylGeo, MAT.trunk, tr), blobs(cr, MAT.leaves), blobs(crD, MAT.leavesD));
+
+    // brda na horizontu: prsten od ivice terena (r 45 m) do grebena (~260 m), šuma i poneka kuća; magla daje dubinu
+    {
+      const cx = W / 2, cz = H / 2, NA = 120, RS = [45, 60, 80, 105, 135, 170, 215, 260], pos = [], col = [], idx = [];
+      const ridge = t => 14 + 10 * Math.sin(2 * t + .8) + 7 * Math.sin(5 * t + 1.3) + 3.5 * Math.sin(11 * t + .5) + 1.5 * Math.sin(23 * t);
+      const hAt = (t, r) => {
+        const x = cx + r * Math.sin(t), z = cz - r * Math.cos(t), edge = hTer(Math.max(-50, Math.min(61, x)), Math.max(-50, Math.min(59, z)), 'slope') - .4;
+        return edge + (ridge(t) + (r - 135) * .09 - edge) * smooth(55, 150, r) - (r < 62 ? 1.2 : 0);
+      };
+      const c1 = new THREE.Color('#6d8a45'), c2 = new THREE.Color('#3f5a2c'), c3 = new THREE.Color('#5f6f4a'), cc = new THREE.Color();
+      for (const r of RS) for (let a = 0; a < NA; a++) {
+        const t = a / NA * Math.PI * 2, y = hAt(t, r); pos.push(cx + r * Math.sin(t), y, cz - r * Math.cos(t));
+        const fk = .5 + .5 * Math.sin(7 * t + r * .05) * Math.sin(3 * t + 1); cc.copy(c1).lerp(r > 120 ? c3 : c2, Math.min(1, fk + (r > 160 ? .4 : 0))); col.push(cc.r, cc.g, cc.b);
+      }
+      for (let j = 0; j + 1 < RS.length; j++) for (let a = 0; a < NA; a++) { const p = j * NA + a, q = j * NA + (a + 1) % NA, p2 = p + NA, q2 = q + NA; idx.push(p, q, p2, q, q2, p2); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      const hills = new THREE.Mesh(geo, MAT.hill); hills.receiveShadow = false; hills.userData.noAO = true; scene.add(hills);
+      const fo = [], foD = [], hs = [], hr = [];
+      for (let k = 0; k < 900; k++) {
+        const t = rnd() * Math.PI * 2, r = 70 + rnd() * 170, dens = .5 + .5 * Math.sin(7 * t + r * .05) * Math.sin(3 * t + 1); if (rnd() > dens + .15) continue;
+        const s = 2.2 + rnd() * 2.5; (k % 2 ? fo : foD).push([cx + r * Math.sin(t), hAt(t, r) + s * .5, cz - r * Math.cos(t), s, 1.25]);
+      }
+      for (let k = 0; k < 14; k++) {                                              // kuće u daljini, nasumično po padinama
+        const t = 1.9 + rnd() * 3.4, r = 85 + rnd() * 90, y = hAt(t, r), x = cx + r * Math.sin(t), z = cz - r * Math.cos(t), w = 8 + rnd() * 3;
+        hs.push([x, y - 1, z, w, 6 + rnd() * 2, w * .8]); hr.push([x, y + 5 + rnd(), z, w * .72, 3, w * .6]);
+      }
+      const f1 = blobs(fo, MAT.leavesD), f2 = blobs(foD, MAT.cypress); for (const m of [f1, f2]) { m.castShadow = false; m.userData.noAO = true; }
+      const hg = new THREE.BoxGeometry(1, 1, 1); hg.translate(0, .5, 0); const rg2 = new THREE.ConeGeometry(1, 1, 4); rg2.rotateY(Math.PI / 4); rg2.translate(0, .5, 0);
+      const h1 = inst(hg, MAT.facade, hs), h2 = inst(rg2, MAT.redPaint, hr); for (const m of [h1, h2]) { m.castShadow = false; m.userData.noAO = true; }
+      scene.add(f1, f2, h1, h2);
+    }
   }
 
   const people = [];                                                              // ljudi: nema ih u ovom prikazu
@@ -1639,7 +1828,7 @@ function initReal() {
   };
   const sunDir = new THREE.Vector3();
   const mkSky = sc => { const s = new Sky(); s.scale.setScalar(sc); return s; };
-  const sky = mkSky(180), envSky = mkSky(60); sky.userData.noAO = true; scene.add(sky);
+  const sky = mkSky(180), envSky = mkSky(60); sky.userData.noAO = true; sky.renderOrder = -1; scene.add(sky);   // prvo nebo: brda u daljini su iza kocke neba
   const pmrem = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(); envScene.add(envSky);
   const center = new THREE.Vector3(W / 2, 2.5, H / 2);
   const sun = new THREE.DirectionalLight('#fff0d8', 3.2); sun.target.position.copy(center);
@@ -1676,7 +1865,8 @@ function initReal() {
     this.scene.traverse(ob => { cache.set(ob, ob.visible); if (ob.isPoints || ob.isLine || ob.userData.noAO) ob.visible = false; });
   };
   gtao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1, scale: 1.1, samples: 16 });
-  composer.addPass(gtao); composer.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .5, .9); bloom.enabled = false;   // sjaj lampi uveče
+  composer.addPass(gtao); composer.addPass(bloom); composer.addPass(new OutputPass());
 
   const HOME = {
     house: [new THREE.Vector3(-7.5, 4.4, 22), new THREE.Vector3(W / 2 - .5, 2.5, H / 2)],
@@ -1707,8 +1897,14 @@ function initReal() {
       if (vis) { s.e.style.left = (v3.x + 1) / 2 * w + 'px'; s.e.style.top = (1 - v3.y) / 2 * h + 'px'; }
     }
   }
-  let queued = false;
-  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } };
+  let queued = false, hiT = 0, hiOn = false;
+  const PR = () => Math.min(window.devicePixelRatio || 1, 1.75), PRH = () => Math.min(2.5, PR() * 1.5);
+  const setPR = p => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setPixelRatio(p); renderer.setSize(w, h, false); composer.setPixelRatio(p); composer.setSize(w, h); };
+  const redraw = () => {                                                         // kretanje: obična rezolucija; 0,4 s mirovanja: jedan oštriji kadar
+    if (hiOn) { hiOn = false; setPR(PR()); }
+    clearTimeout(hiT); hiT = setTimeout(() => { if (PRH() > PR() + .05) { hiOn = true; setPR(PRH()); render(); } }, 400);
+    if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
+  };
   controls.addEventListener('change', redraw);
 
   const setVis = () => {
@@ -1717,8 +1913,16 @@ function initReal() {
     groups.roof.visible = mode === 'house' || mode === 'attic' || fk === 'upper' || fk === 'attic';
     groups.attic.visible = !isFlat() && (mode === 'attic' || fk === 'attic' || fk === 'upper');
     for (const q of skinMeshes) q.visible = !(mode === 'attic' && !room);
-    renderer.shadowMap.needsUpdate = true;
+    updRoom(); renderer.shadowMap.needsUpdate = true;
   };
+  function updRoom() {                                                           // uveče: prava svjetla u sobama etaže koja se gleda, izvana samo sjaj prozora
+    const af = room ? room.fk : mode === 'ground' || mode === 'upper' ? mode : null, eve = light === 'eve';
+    for (const q of roomLights) { q.l.visible = eve && q.fk === af; q.l.intensity = q.i; }
+    const ins = eve ? (af ? .03 : LIGHT.eve.inside) : 0;
+    for (const k2 of ['plaster', 'ceiling', 'wallTile', 'sheer']) MAT[k2].emissiveIntensity = ins * (k2 === 'sheer' ? 2.2 : 1);
+    if (room) lamp.intensity = eve ? (room.fk === 'attic' ? 3 : 0) : 5;
+    bloom.enabled = eve;
+  }
   const btns = [...wrap.querySelectorAll('[data-mode]')], br = document.getElementById('r3d-reset');
   const setMode = m => {
     if (room) leave(false);
@@ -1746,7 +1950,7 @@ function initReal() {
     tbtns.forEach(b => b.classList.toggle('on', b.dataset.tile === k)); renderer.shadowMap.needsUpdate = true; redraw(); };
   tbtns.forEach(b => b.onclick = () => setTile(b.dataset.tile));
   const lbtns = [...wrap.querySelectorAll('[data-light]')];                       // Dan / Veče
-  const setLight = k => { applyLight(k); lbtns.forEach(b => b.classList.toggle('on', b.dataset.light === k)); redraw(); };
+  const setLight = k => { applyLight(k); updRoom(); lbtns.forEach(b => b.classList.toggle('on', b.dataset.light === k)); redraw(); };
   lbtns.forEach(b => b.onclick = () => setLight(b.dataset.light));
   const pbtns = [...wrap.querySelectorAll('[data-people]')];                      // ljudi: prikaži / sakrij
   const setPeople = k => { for (const g of people) g.visible = k === 'on'; pbtns.forEach(b => b.classList.toggle('on', b.dataset.people === k)); renderer.shadowMap.needsUpdate = true; redraw(); };
@@ -1833,12 +2037,12 @@ function initReal() {
 
   function resize() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
+    hiOn = false; renderer.setPixelRatio(PR()); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
     camera.aspect = w / h; camera.updateProjectionMatrix(); redraw();
   }
   new ResizeObserver(resize).observe(cv);
   resize(); setMode('house'); setVar('A'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('slope'); setPeople('on');
-  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, redraw };   // za provjeru
+  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, render: () => { render(); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }, redraw };   // za provjeru
 }
 </script>
 </body>
