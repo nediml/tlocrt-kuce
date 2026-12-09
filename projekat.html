@@ -40,7 +40,7 @@
     background: rgba(255, 255, 255, .82); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; pointer-events: auto; cursor: pointer; white-space: nowrap; }
   .lab3d span:hover { background: #fff; border-color: var(--accent); }
   .lab3d span.nogo { pointer-events: none; cursor: default; }
-  .lab3d span.dm { pointer-events: none; cursor: default; font-size: 10.5px; font-weight: 600; padding: 0 4px; background: rgba(255, 255, 255, .9); font-variant-numeric: tabular-nums; }
+  .lab3d span.dm { transform: translate(-50%, calc(-100% - 2px)); pointer-events: none; cursor: default; font-size: 10.5px; font-weight: 600; padding: 0 4px; background: rgba(255, 255, 255, .9); font-variant-numeric: tabular-nums; }
   .lab3d span.dm.win { border-color: #3d86b8; color: #1f5378; }
   .lab3d span.dm.door { border-color: #8a6a4c; color: #5e4329; }
   .tools3d { display: flex; flex-wrap: wrap; gap: 8px; position: absolute; top: 8px; left: 8px; right: 8px; z-index: 2; }
@@ -1890,15 +1890,16 @@ function initReal() {
   }
   // ---------- mjere prozora i vrata (cm): širina × visina, prozori i parapet ----------
   const dims = [], cm = v => Math.round(v * 100);
-  for (const fk of ['ground', 'upper']) {
-    const P = FLOORS[fk].P, y0 = FLOORS[fk].y0 + FF, e = .01;
+  for (const fk of ['ground', 'upper', 'attic']) {
+    const P = FLOORS[fk].P, y0 = FLOORS[fk].y0 + (fk === 'attic' ? 0 : FF), e = .01;
     const nrm = r => r[0] < e ? [-1, 0] : r[0] + r[2] > P.W - e ? [1, 0] : r[1] < e ? [0, -1] : r[1] + r[3] > P.H - e ? [0, 1] : null;
     const put = (r, txt, cls, y) => {
       const s = document.createElement('span'); s.className = 'dm ' + cls; s.textContent = txt; labBox.appendChild(s);
-      dims.push({ e: s, fk, r, n: nrm(r), p: new THREE.Vector3(r[0] + r[2] / 2, y, r[1] + r[3] / 2) });
+      dims.push({ e: s, fk, r, n: nrm(r), y, p: new THREE.Vector3() });
     };
-    for (const [gx, gz, gw, gd, gb = .9, gtp = 2.2] of P.glass) put([gx, gz, gw, gd], `${cm(Math.max(gw, gd))} × ${cm(gtp - gb)} · p ${cm(gb)}`, 'win', y0 + (gb + gtp) / 2);
-    for (const d of P.doors) { const h = d.h || 2.05; put(d.r, `${cm(Math.max(d.r[2], d.r[3]))} × ${cm(h)}`, 'door', y0 + h / 2); }
+    for (const [gx, gz, gw, gd, gb = .9, gtp = fk === 'attic' ? 1.6 : 2.2] of P.glass)                       // tavan: zabatni prozor 60 × 70, ye + ,90 … 1,60
+      put([gx, gz, gw, gd], `${cm(Math.max(gw, gd))} × ${cm(gtp - gb)} · p ${cm(gb)}`, 'win', y0 + gtp + .04);
+    for (const d of P.doors) { const h = d.h || 2.05; put(d.r, `${cm(Math.max(d.r[2], d.r[3]))} × ${cm(h)}`, 'door', y0 + h + .04); }
   }
   let dimsOn = true;
   const dbtn = document.getElementById('r3d-dims');
@@ -1912,11 +1913,25 @@ function initReal() {
       const P = FLOORS[q.fk].P, R = P.rooms.find(r => inR(r, room.l[0], room.l[1])) || (P.stairs && inR(P.stairs, room.l[0], room.l[1]) ? P.stairs : null);
       return !!R && near(R, q.r);
     }
+    if (q.fk === 'attic' && isFlat()) return false;
     if (mode === 'house') return !!q.n && q.n[0] * (camera.position.x - q.p.x) + q.n[1] * (camera.position.z - q.p.z) > .5;
     return mode === q.fk;
   };
 
   const v3 = new THREE.Vector3();
+  const ray = new THREE.Raycaster(), rd = new THREE.Vector3();
+  function occlude() {                                                           // mjere: sakrij zaklonjene (potporni zid, teren, drveće); računa se kad kamera stane
+    const t0 = performance.now(), ms = [];
+    scene.traverseVisible(o => { if (o.isMesh && !(o.material && o.material.transparent) && o.renderOrder >= 0) ms.push(o); });
+    for (const q of dims) {
+      q.occ = false; if (!dimShow(q) || (!room && mode !== 'house')) continue;     // presjek etaže: sve se vidi odozgo, bez provjere
+      rd.copy(q.p).sub(camera.position); const d = rd.length(); rd.divideScalar(d);
+      ray.set(camera.position, rd); ray.far = d - .08;
+      q.occ = ray.intersectObjects(ms, false).length > 0;
+    }
+    occMs = performance.now() - t0;
+  }
+  let occMs = 0;
   function render() {
     composer.render();
     const w = cv.clientWidth, h = cv.clientHeight;
@@ -1927,16 +1942,22 @@ function initReal() {
       s.e.style.display = vis ? '' : 'none';
       if (vis) { s.e.style.left = (v3.x + 1) / 2 * w + 'px'; s.e.style.top = (1 - v3.y) / 2 * h + 'px'; }
     }
-    const taken = [];                                                              // mjere: bez preklapanja (pomak naniže)
+    const taken = [], cp = camera.position;                                       // mjere: sidro na gornjem rubu otvora, na licu zida prema kameri
     for (const q of dims) {
-      const show = dimShow(q); if (show) v3.copy(q.p).project(camera);
-      const vis = show && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+      const r = q.r, cx = r[0] + r[2] / 2, cz = r[1] + r[3] / 2;
+      if (r[2] < r[3]) q.p.set(cp.x < cx ? r[0] - .02 : r[0] + r[2] + .02, q.y, cz); else q.p.set(cx, q.y, cp.z < cz ? r[1] - .02 : r[1] + r[3] + .02);
+      q.d = q.p.distanceTo(cp);
+    }
+    for (const q of [...dims].sort((a, b) => a.d - b.d)) {                        // preklapanje: bliži otvor ima prednost, dalji se skriva
+      const show = dimShow(q) && !q.occ; if (show) v3.copy(q.p).project(camera);
+      let vis = show && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+      if (vis) {
+        if (!q.w) { q.e.style.display = ''; q.w = q.e.offsetWidth + 4; q.h = q.e.offsetHeight + 2; }
+        const x = (v3.x + 1) / 2 * w, y = (1 - v3.y) / 2 * h;
+        vis = !taken.some(t => Math.abs(t[0] - x) < (t[2] + q.w) / 2 && Math.abs(t[1] - y) < q.h);
+        if (vis) { taken.push([x, y, q.w]); q.e.style.left = x + 'px'; q.e.style.top = y + 'px'; }
+      }
       q.e.style.display = vis ? '' : 'none';
-      if (!vis) continue;
-      const x = (v3.x + 1) / 2 * w, ew = q.e.offsetWidth + 4, eh = q.e.offsetHeight + 2;
-      let y = (1 - v3.y) / 2 * h;
-      for (let k = 0; k < 6 && taken.some(t => Math.abs(t[0] - x) < (t[2] + ew) / 2 && Math.abs(t[1] - y) < eh); k++) y += eh;
-      taken.push([x, y, ew]); q.e.style.left = x + 'px'; q.e.style.top = y + 'px';
     }
   }
   let queued = false, hiT = 0, hiOn = false;
@@ -1944,7 +1965,7 @@ function initReal() {
   const setPR = p => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setPixelRatio(p); renderer.setSize(w, h, false); composer.setPixelRatio(p); composer.setSize(w, h); };
   const redraw = () => {                                                         // kretanje: obična rezolucija; 0,4 s mirovanja: jedan oštriji kadar
     if (hiOn) { hiOn = false; setPR(PR()); }
-    clearTimeout(hiT); hiT = setTimeout(() => { if (PRH() > PR() + .05) { hiOn = true; setPR(PRH()); render(); } }, 400);
+    clearTimeout(hiT); hiT = setTimeout(() => { occlude(); if (PRH() > PR() + .05) { hiOn = true; setPR(PRH()); } render(); }, 400);
     if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
   };
   controls.addEventListener('change', redraw);
@@ -2084,7 +2105,7 @@ function initReal() {
   }
   new ResizeObserver(resize).observe(cv);
   resize(); setMode('house'); setVar('A'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('slope'); setPeople('on');
-  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, render: () => { render(); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }, redraw };   // za provjeru
+  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, occ: () => (occlude(), occMs), render: () => { render(); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }, redraw };   // za provjeru
 }
 </script>
 </body>
