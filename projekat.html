@@ -40,6 +40,9 @@
     background: rgba(255, 255, 255, .82); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; pointer-events: auto; cursor: pointer; white-space: nowrap; }
   .lab3d span:hover { background: #fff; border-color: var(--accent); }
   .lab3d span.nogo { pointer-events: none; cursor: default; }
+  .lab3d span.dm { pointer-events: none; cursor: default; font-size: 10.5px; font-weight: 600; padding: 0 4px; background: rgba(255, 255, 255, .9); font-variant-numeric: tabular-nums; }
+  .lab3d span.dm.win { border-color: #3d86b8; color: #1f5378; }
+  .lab3d span.dm.door { border-color: #8a6a4c; color: #5e4329; }
   .tools3d { display: flex; flex-wrap: wrap; gap: 8px; position: absolute; top: 8px; left: 8px; right: 8px; z-index: 2; }
   .v3d.fs { position: fixed; inset: 0; z-index: 1000; border: 0; border-radius: 0; }
   .v3d.fs canvas { aspect-ratio: auto; width: 100%; height: 100%; }
@@ -152,6 +155,7 @@
           <button type="button" data-light="day">Dan</button>
           <button type="button" data-light="eve">Veče</button>
         </div></div>
+      <button id="r3d-dims" type="button" title="Mjere prozora i vrata (cm)">Mjere</button>
       <button id="r3d-reset" type="button">Reset pogleda</button>
       <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
       <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
@@ -1884,6 +1888,33 @@ function initReal() {
     e.title = 'Pogled iz sobe'; e.setAttribute('role', 'button'); e.onclick = () => enter(fk, l);
     spans.push({ e, fk, l, v });
   }
+  // ---------- mjere prozora i vrata (cm): širina × visina, prozori i parapet ----------
+  const dims = [], cm = v => Math.round(v * 100);
+  for (const fk of ['ground', 'upper']) {
+    const P = FLOORS[fk].P, y0 = FLOORS[fk].y0 + FF, e = .01;
+    const nrm = r => r[0] < e ? [-1, 0] : r[0] + r[2] > P.W - e ? [1, 0] : r[1] < e ? [0, -1] : r[1] + r[3] > P.H - e ? [0, 1] : null;
+    const put = (r, txt, cls, y) => {
+      const s = document.createElement('span'); s.className = 'dm ' + cls; s.textContent = txt; labBox.appendChild(s);
+      dims.push({ e: s, fk, r, n: nrm(r), p: new THREE.Vector3(r[0] + r[2] / 2, y, r[1] + r[3] / 2) });
+    };
+    for (const [gx, gz, gw, gd, gb = .9, gtp = 2.2] of P.glass) put([gx, gz, gw, gd], `${cm(Math.max(gw, gd))} × ${cm(gtp - gb)} · p ${cm(gb)}`, 'win', y0 + (gb + gtp) / 2);
+    for (const d of P.doors) { const h = d.h || 2.05; put(d.r, `${cm(Math.max(d.r[2], d.r[3]))} × ${cm(h)}`, 'door', y0 + h / 2); }
+  }
+  let dimsOn = true;
+  const dbtn = document.getElementById('r3d-dims');
+  if (dbtn) { dbtn.classList.add('on'); dbtn.onclick = () => { dimsOn = !dimsOn; dbtn.classList.toggle('on', dimsOn); redraw(); }; }
+  const near = (R, q) => q[2] > q[3] ? q[0] < R[0] + R[2] && q[0] + q[2] > R[0] && q[1] < R[1] + R[3] + .35 && q[1] + q[3] > R[1] - .35
+                                     : q[1] < R[1] + R[3] && q[1] + q[3] > R[1] && q[0] < R[0] + R[2] + .35 && q[0] + q[2] > R[0] - .35;
+  const dimShow = q => {                                                         // cijela kuća: vanjski otvori okrenuti kameri; etaža: svi; soba: na obodu sobe
+    if (!dimsOn) return false;
+    if (room) {
+      if (q.fk !== room.fk) return false;
+      const P = FLOORS[q.fk].P, R = P.rooms.find(r => inR(r, room.l[0], room.l[1])) || (P.stairs && inR(P.stairs, room.l[0], room.l[1]) ? P.stairs : null);
+      return !!R && near(R, q.r);
+    }
+    if (mode === 'house') return !!q.n && q.n[0] * (camera.position.x - q.p.x) + q.n[1] * (camera.position.z - q.p.z) > .5;
+    return mode === q.fk;
+  };
 
   const v3 = new THREE.Vector3();
   function render() {
@@ -1895,6 +1926,17 @@ function initReal() {
       const vis = show && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
       s.e.style.display = vis ? '' : 'none';
       if (vis) { s.e.style.left = (v3.x + 1) / 2 * w + 'px'; s.e.style.top = (1 - v3.y) / 2 * h + 'px'; }
+    }
+    const taken = [];                                                              // mjere: bez preklapanja (pomak naniže)
+    for (const q of dims) {
+      const show = dimShow(q); if (show) v3.copy(q.p).project(camera);
+      const vis = show && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
+      q.e.style.display = vis ? '' : 'none';
+      if (!vis) continue;
+      const x = (v3.x + 1) / 2 * w, ew = q.e.offsetWidth + 4, eh = q.e.offsetHeight + 2;
+      let y = (1 - v3.y) / 2 * h;
+      for (let k = 0; k < 6 && taken.some(t => Math.abs(t[0] - x) < (t[2] + ew) / 2 && Math.abs(t[1] - y) < eh); k++) y += eh;
+      taken.push([x, y, ew]); q.e.style.left = x + 'px'; q.e.style.top = y + 'px';
     }
   }
   let queued = false, hiT = 0, hiOn = false;
