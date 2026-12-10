@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="bs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kuća P+1</title>
+<meta name="claude:search" content="Interaktivni prikaz porodične kuće na dvije etaže: 3D model koji se okreće i siječe po visini, te tlocrti prizemlja i sprata s kotama u četiri reda i tabelama površina. Izgleda kao arhitektonski crtež na bijelom papiru s krovom boje crijepa. Slično planu kuće ili arhitektonskoj prezentaciji.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an architect's presentation sheet for a client
+   IDEA a drawing set on white paper: the model up front, the plans pinned underneath
+   PICTURE the 3D house, turnable and cut by height, then both plans drawn to scale
+   COLOUR white paper, graphite ink, terracotta roof as the accent, glass blue for windows
+   TYPE Archivo (drawing-office headings) + Inter
+   LAYOUT title and four figures across the top, 3D full width, two plans side by side; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12161b);--ink:light-dark(#1d2226,#e7eaed);--soft:light-dark(#5d666e,#a3acb4);--rule:light-dark(#d9dde1,#2c333b);--panel:light-dark(#f4f6f8,#1a2027);--roof:light-dark(#b5452c,#df6a47);--glass:light-dark(#3d7fc2,#7fb2e5);--stage:light-dark(#eef2f5,#1b2128)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,5vw,52px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 26px/1.1 Archivo,sans-serif;letter-spacing:-.01em;margin:0}
+.lead{color:var(--soft);margin:10px 0 0;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(4,max-content);gap:0 28px}
+.fig1 b{display:block;font:700 28px/1.1 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig1 span{color:var(--soft);font-size:14px}
+.fig1 b em{font-style:normal;color:var(--roof)}
+.stage{position:relative;height:min(68vh,660px);min-height:380px;background:var(--stage);border-radius:6px;overflow:hidden;margin-top:18px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:0;padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.chk input:focus-visible,input[type=range]:focus-visible,.reset:focus-visible{outline:2px solid var(--roof);outline-offset:2px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--roof)}
+.cut{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
+.cut input{flex:1;accent-color:var(--roof);min-height:44px}
+.cut output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5.5em}
+.reset{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--rule);border-radius:6px;padding:10px 14px;min-height:44px;cursor:pointer}
+.hint{color:var(--soft);font-size:14px;margin:10px 0 0}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:22px}
+.plan h2 span{color:var(--soft);font:500 16px Inter,sans-serif;margin-left:8px}
+.sheet{overflow-x:auto;margin-top:12px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.sheet svg{display:block;width:100%;min-width:620px;height:auto}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--rule)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:600;border-bottom:0}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--rule);padding-top:14px}
+svg .w{fill:url(#hatch);stroke:var(--ink);stroke-width:22;stroke-linejoin:miter}
+svg .thin{fill:none;stroke:var(--ink);stroke-width:10}
+svg .door{fill:none;stroke:var(--roof);stroke-width:12}
+svg .glass{stroke:var(--glass);stroke-width:12}
+svg .dim{stroke:var(--soft);stroke-width:7;fill:none}
+svg .dt{fill:var(--soft);font:200px Inter,sans-serif;text-anchor:middle}
+svg .rn{fill:var(--ink);font:600 200px Archivo,sans-serif;text-anchor:middle}
+svg .ra{fill:var(--soft);font:170px Inter,sans-serif;text-anchor:middle}
+svg .small{fill:var(--soft);font:170px Inter,sans-serif;text-anchor:middle}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:40px;stroke-linejoin:round}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+@media(max-width:1100px){.plans{grid-template-columns:1fr}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,max-content);gap:12px 28px}.stage{height:56vh;min-height:320px}}
+</style>
+</head><body>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Kuća P+1</h1>
+      <p class="lead">Dvoetažna kuća 10,0 × 8,0 m s dvovodnim krovom. Model i tlocrti nastaju iz istih mjera kao CAD crteži.</p>
+    </div>
+    <div class="figs">
+      <div class="fig1"><b>2 × 80 m²</b><span>bruto po etaži</span></div>
+      <div class="fig1"><b id="fNet"></b><span>neto ukupno</span></div>
+      <div class="fig1"><b id="fRidge"></b><span>visina sljemena</span></div>
+      <div class="fig1"><b><em>31°</em></b><span>nagib krova</span></div>
+    </div>
+  </div>
+
+  <div class="bar" role="group" aria-label="Prikaz 3D modela">
+    <div class="seg" id="views">
+      <button type="button" data-cut="99" data-cam="full" aria-pressed="true">Cijela kuća</button>
+      <button type="button" data-cut="1.3" data-cam="top0">Rez prizemlja</button>
+      <button type="button" data-cut="4.1" data-cam="top1">Rez sprata</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="roofChk" checked> Krov</label>
+    <label class="cut" for="cutH">Rez na <input type="range" id="cutH" min="0.2" max="9.6" step="0.05" value="9.6"> <output id="cutOut" for="cutH"></output></label>
+    <button type="button" class="reset" id="resetCam">Početni pogled</button>
+  </div>
+  <div class="stage" id="stage"><div class="msg" id="msg">Učitavam 3D model…</div></div>
+  <p class="hint">Povuci za okretanje, točkić ili dva prsta za zum, desni klik ili tri prsta za pomjeranje.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Tlocrti</h2>
+  <div class="plans" id="plans"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="foot">Idejna skica: mjere u cm, visinske kote u m. Konstrukcija nije statički dimenzionisana i ovo nije projektna dokumentacija za građevinsku dozvolu.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const M = {"LX":10000,"LY":8000,"T":300,"FF":[0,2800],"CLEAR":2550,"SLAB":250,"ATTIC":5600,"TERRAIN":-300,"OVH":800,"ZU0":5750,"RT":291.6583493038326,"RIDGE_U":8153.442476110241,"RIDGE_T":8445.100825414074,"EAVE_U":5269.311504777952,"EAVE_T":5560.969854081784,"CHIM":[300,4500,700,4900],"CH_TOP":9050,"DOOR_H":2100,"RISER":175,"TREAD":270,"RISERS":8,"STAIR_AREA":5.301,"floors":[{"title":"PRIZEMLJE","walls":[[0,0,10000,300],[0,7700,10000,8000],[0,0,300,8000],[9700,0,10000,8000],[300,4380,9700,4500],[2300,4500,2420,7700],[6610,4500,6730,7700],[300,6380,2300,6500],[300,2860,2420,2980],[2300,2980,2420,4380]],"outlines":[[[10000,8000],[9000,8000],[9000,7700],[9700,7700],[9700,4500],[6730,4500],[6730,4700],[6610,4700],[6610,4500],[3720,4500],[3720,4380],[9700,4380],[9700,3100],[10000,3100]],[[2700,0],[4000,0],[4000,300],[2700,300]],[[0,2200],[300,2200],[300,2860],[2420,2860],[2420,3080],[2300,3080],[2300,2980],[300,2980],[300,4380],[2300,4380],[2300,3780],[2420,3780],[2420,4380],[2820,4380],[2820,4500],[2420,4500],[2420,4700],[2300,4700],[2300,4500],[300,4500],[300,5200],[0,5200]],[[2300,7350],[2420,7350],[2420,7700],[2620,7700],[2620,8000],[1600,8000],[1600,7700],[2300,7700]],[[10000,1500],[9700,1500],[9700,300],[9000,300],[9000,0],[10000,0]],[[6730,7700],[7400,7700],[7400,8000],[3620,8000],[3620,7700],[6610,7700],[6610,5500],[6730,5500]],[[0,5800],[300,5800],[300,6380],[2300,6380],[2300,5500],[2420,5500],[2420,6650],[2300,6650],[2300,6500],[300,6500],[300,7700],[1000,7700],[1000,8000],[0,8000]],[[0,0],[900,0],[900,300],[300,300],[300,1000],[0,1000]],[[7400,0],[7400,300],[6400,300],[6400,0]]],"doors":[{"r":[2620,7700,3620,8000],"hinge":[3620,7700],"leaf":[3620,6700],"a0":[2620,7700],"a1":[3620,6700]},{"r":[2300,6650,2420,7350],"hinge":[2300,7350],"leaf":[1600,7350],"a0":[1600,7350],"a1":[2300,6650]},{"r":[2300,4700,2420,5500],"hinge":[2300,4700],"leaf":[1500,4700],"a0":[2300,5500],"a1":[1500,4700]},{"r":[2820,4380,3720,4500],"hinge":[3720,4380],"leaf":[3720,3480],"a0":[2820,4380],"a1":[3720,3480]},{"r":[2300,3080,2420,3780],"hinge":[2300,3080],"leaf":[1600,3080],"a0":[2300,3780],"a1":[1600,3080]},{"r":[6610,4700,6730,5500],"hinge":[6730,4700],"leaf":[7530,4700],"a0":[7530,4700],"a1":[6730,5500]}],"windows":[{"r":[900,0,2700,300],"s":900,"h":2300},{"r":[4000,0,6400,300],"s":0,"h":2200},{"r":[7400,0,9000,300],"s":900,"h":2300},{"r":[0,1000,300,2200],"s":900,"h":2300},{"r":[9700,1500,10000,3100],"s":900,"h":2300},{"r":[1000,7700,1600,8000],"s":1500,"h":2100},{"r":[0,5200,300,5800],"s":1500,"h":2100},{"r":[7400,7700,9000,8000],"s":900,"h":2300}],"rooms":[{"name":"DNEVNI BORAVAK / KUHINJA","lines":["DNEVNI BORAVAK / KUHINJA"],"area":35.1296,"at":[5900,2100],"h":150},{"name":"OSTAVA","lines":["OSTAVA"],"area":2.8,"at":[1000,4000],"h":110},{"name":"HODNIK","lines":["HODNIK"],"area":8.107,"at":[5000,5480],"h":110},{"name":"WC","lines":["WC"],"area":2.4,"at":[950,7100],"h":110},{"name":"KOTLOVNICA","lines":["KOTLOVNICA"],"area":3.6,"at":[1300,5950],"h":110},{"name":"RADNA SOBA","lines":["RADNA SOBA"],"area":9.504,"at":[8215,6300],"h":150}],"net":66.8416,"chains":{"s":[[0,300,9700,10000],[0,900,2700,4000,6400,7400,9000,10000],[0,2360,6670,10000],[0,10000]],"n":[[0,300,2300,2420,6610,6730,9700,10000],[0,1000,1600,2620,3620,7400,9000,10000],[0,2360,6670,10000],[0,10000]],"w":[[0,300,2860,2980,4380,4500,6380,6500,7700,8000],[0,1000,2200,5200,5800,8000],[0,4440,8000],[0,8000]],"e":[[0,300,4380,4500,7700,8000],[0,1500,3100,8000],[0,4440,8000],[0,8000]]}},{"title":"SPRAT","walls":[[0,0,10000,300],[0,7700,10000,8000],[0,0,300,8000],[9700,0,10000,8000],[300,4380,9700,4500],[2300,4500,2420,7700],[6610,4500,6730,7700],[5200,300,5320,4380]],"outlines":[[[5200,4380],[5200,300],[3300,300],[3300,0],[6600,0],[6600,300],[5320,300],[5320,4380],[5500,4380],[5500,4500],[3720,4500],[3720,4380]],[[9700,4380],[9700,2700],[10000,2700],[10000,8000],[9000,8000],[9000,7700],[9700,7700],[9700,4500],[6730,4500],[6730,4700],[6610,4700],[6610,4500],[6300,4500],[6300,4380]],[[2820,4380],[2820,4500],[2420,4500],[2420,5600],[2300,5600],[2300,4500],[300,4500],[300,7700],[1000,7700],[1000,8000],[0,8000],[0,2700],[300,2700],[300,4380]],[[1600,8000],[1600,7700],[2300,7700],[2300,6400],[2420,6400],[2420,7700],[2720,7700],[2720,8000]],[[6730,7700],[7400,7700],[7400,8000],[5600,8000],[5600,7700],[6610,7700],[6610,5500],[6730,5500]],[[1500,0],[1500,300],[300,300],[300,1500],[0,1500],[0,0]],[[10000,0],[10000,1500],[9700,1500],[9700,300],[8400,300],[8400,0]],[[4400,7700],[4400,8000],[3520,8000],[3520,7700]]],"doors":[{"r":[2300,5600,2420,6400],"hinge":[2300,5600],"leaf":[1500,5600],"a0":[2300,6400],"a1":[1500,5600]},{"r":[2820,4380,3720,4500],"hinge":[3720,4380],"leaf":[3720,3480],"a0":[2820,4380],"a1":[3720,3480]},{"r":[5500,4380,6300,4500],"hinge":[5500,4380],"leaf":[5500,3580],"a0":[5500,3580],"a1":[6300,4380]},{"r":[6610,4700,6730,5500],"hinge":[6730,4700],"leaf":[7530,4700],"a0":[7530,4700],"a1":[6730,5500]}],"windows":[{"r":[1500,0,3300,300],"s":900,"h":2300},{"r":[0,1500,300,2700],"s":900,"h":2300},{"r":[6600,0,8400,300],"s":900,"h":2300},{"r":[9700,1500,10000,2700],"s":900,"h":2300},{"r":[7400,7700,9000,8000],"s":900,"h":2300},{"r":[1000,7700,1600,8000],"s":1500,"h":2100},{"r":[2720,7700,3520,8000],"s":900,"h":2300},{"r":[4400,7700,5600,8000],"s":900,"h":2300}],"rooms":[{"name":"MASTER SPAVAĆA SOBA","lines":["MASTER","SPAVAĆA SOBA"],"area":19.992,"at":[4250,2100],"h":150},{"name":"SPAVAĆA SOBA 2","lines":["SPAVAĆA SOBA 2"],"area":17.8704,"at":[7600,2100],"h":150},{"name":"SPAVAĆA SOBA 3","lines":["SPAVAĆA SOBA 3"],"area":9.504,"at":[8215,6300],"h":150},{"name":"KUPATILO","lines":["KUPATILO"],"area":6.24,"at":[1300,7050],"h":110},{"name":"HODNIK","lines":["HODNIK"],"area":8.107,"at":[5000,5480],"h":110}],"net":67.0144,"chains":{"s":[[0,300,5200,5320,9700,10000],[0,1500,3300,6600,8400,10000],[0,2360,6670,10000],[0,10000]],"n":[[0,300,2300,2420,6610,6730,9700,10000],[0,1000,1600,2720,3520,4400,5600,7400,9000,10000],[0,2360,6670,10000],[0,10000]],"w":[[0,300,4380,4500,7700,8000],[0,1500,2700,8000],[0,4440,8000],[0,8000]],"e":[[0,300,4380,4500,7700,8000],[0,1500,2700,8000],[0,4440,8000],[0,8000]]}}]};
+const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
+const lvl = z => (z === 0 ? '±' : z > 0 ? '+' : '−') + fmt(Math.abs(z) / 1000);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('fNet').textContent = fmt(M.floors.reduce((a, f) => a + f.net, 0)) + ' m²';
+document.getElementById('fRidge').textContent = lvl(M.RIDGE_T) + ' m';
+
+/* ---------------- floor plans (SVG, model units = mm, y up) ---------------- */
+const PAD = 2100, minX = -PAD, maxX = M.LX + PAD, minY = -PAD, maxY = M.LY + PAD + 400;
+const X = x => x - minX, Y = y => maxY - y;
+const L = (a, b, c = 'thin') => `<line class="${c}" x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"/>`;
+
+function dims(rows, side) {
+  // four rows from the building out; side: s, n, w, e
+  let out = '';
+  rows.forEach((pts, k) => {
+    if (!pts.length) return;
+    const off = 400 + 400 * k;
+    const p = [...new Set(pts)].sort((a, b) => a - b);
+    const horiz = side === 's' || side === 'n';
+    const base = side === 's' ? -off : side === 'n' ? M.LY + 300 + off : side === 'w' ? -off : M.LX + off;
+    const seg = (u, v) => horiz ? [[u, v]] : [[v, u]];
+    out += L(seg(p[0], base)[0], seg(p[p.length - 1], base)[0], 'dim');
+    p.forEach(u => {
+      const a = seg(u - 60, base - 60)[0], b = seg(u + 60, base + 60)[0];
+      out += L(a, b, 'dim');
+    });
+    for (let i = 0; i < p.length - 1; i++) {
+      const m = (p[i] + p[i + 1]) / 2, val = Math.round((p[i + 1] - p[i]) / 10);
+      if (horiz) out += `<text class="dt" x="${X(m)}" y="${Y(base) - 50}">${val}</text>`;
+      else out += `<text class="dt" transform="translate(${X(base) - 50} ${Y(m)}) rotate(-90)">${val}</text>`;
+    }
+  });
+  return out;
+}
+
+function stairs() {
+  let s = L([3820, 5800], [6610, 5800]);
+  for (let k = 0; k < 8; k++) { const x = 3820 + 270 * k; s += L([x, 5800], [x, 6700]) + L([x, 6800], [x, 7700]); }
+  s += `<polyline class="thin" points="${[[3820,6700],[5710,6700],[5710,6800],[3820,6800]].map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
+  s += `<polyline class="thin" points="${[[3950,6250],[6160,6250],[6160,7250],[3950,7250]].map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
+  s += `<polyline class="thin" points="${[[4150,7330],[3950,7250],[4150,7170]].map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
+  s += `<circle class="thin" cx="${X(3950)}" cy="${Y(6250)}" r="50"/>`;
+  return s;
+}
+
+function planSVG(f, n) {
+  let s = `<svg viewBox="0 0 ${maxX - minX} ${maxY - minY}" role="img" aria-label="Tlocrt: ${esc(f.title.toLowerCase())}">
+  <defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="110" height="110" patternTransform="rotate(45)"><rect width="110" height="110" fill="var(--bg)"/><line x1="0" y1="0" x2="0" y2="110" stroke="var(--soft)" stroke-width="14"/></pattern></defs>`;
+  if (n === 0) s += `<rect class="thin" x="${X(2420)}" y="${Y(8900)}" width="1400" height="900"/>` + L([2420, 8600], [3820, 8600]);
+  for (const o of f.outlines) s += `<path class="w" d="M${o.map(p => X(p[0]) + ' ' + Y(p[1])).join(' L')} Z"/>`;
+  const c = M.CHIM;
+  s += `<rect class="thin" x="${X(c[0])}" y="${Y(c[3])}" width="${c[2] - c[0]}" height="${c[3] - c[1]}"/><rect class="thin" x="${X(c[0] + 100)}" y="${Y(c[3] - 100)}" width="${c[2] - c[0] - 200}" height="${c[3] - c[1] - 200}"/>`;
+  for (const w of f.windows) {
+    const [x0, y0, x1, y1] = w.r;
+    if (x1 - x0 > y1 - y0) for (const y of [y0, (y0 + y1) / 2, y1]) s += L([x0, y], [x1, y], 'glass');
+    else for (const x of [x0, (x0 + x1) / 2, x1]) s += L([x, y0], [x, y1], 'glass');
+  }
+  for (const d of f.doors) {
+    const r = Math.hypot(d.a0[0] - d.hinge[0], d.a0[1] - d.hinge[1]);
+    s += L(d.hinge, d.leaf, 'door');
+    s += `<path class="door" d="M${X(d.a0[0])} ${Y(d.a0[1])} A${r} ${r} 0 0 0 ${X(d.a1[0])} ${Y(d.a1[1])}"/>`;
+  }
+  s += stairs();
+  s += `<text class="small" x="${X(5215)}" y="${Y(4760)}">stepenište 2 × 8 × 17,5/27</text>`;
+  for (const rm of f.rooms) {
+    const fs = rm.h >= 150 ? 1.45 : 1.05, lh = 230 * fs;
+    rm.lines.forEach((t, i) => { s += `<text class="rn" style="font-size:${200 * fs}px" x="${X(rm.at[0])}" y="${Y(rm.at[1]) - (rm.lines.length - 1 - i) * lh}">${esc(t)}</text>`; });
+    s += `<text class="ra" style="font-size:${170 * fs}px" x="${X(rm.at[0])}" y="${Y(rm.at[1]) + 210 * fs}">${fmt(rm.area)} m²</text>`;
+  }
+  for (const side of ['s', 'n', 'w', 'e']) s += dims(f.chains[side], side);
+  return s + '</svg>';
+}
+
+document.getElementById('plans').innerHTML = M.floors.map((f, n) => {
+  const rows = f.rooms.map(r => `<tr><td>${esc((r.name.length <= 3 ? r.name : r.name.charAt(0) + r.name.slice(1).toLowerCase()))}</td><td class="n">${fmt(r.area)} m²</td></tr>`).join('')
+    + `<tr><td>Stepenište</td><td class="n">${fmt(M.STAIR_AREA)} m²</td></tr>`
+    + `<tr class="sum"><td>Ukupno neto</td><td class="n">${fmt(f.net)} m²</td></tr>`;
+  return `<div class="plan"><h2>${n ? 'Sprat' : 'Prizemlje'}<span>${lvl(M.FF[n])}</span></h2>
+    <div class="sheet">${planSVG(f, n)}</div><table>${rows}</table></div>`;
+}).join('');
+
+/* ---------------- 3D model (three.js, metres, y up, model y -> -z) ---------------- */
+const stage = document.getElementById('stage'), msg = document.getElementById('msg');
+if (!window.THREE || !THREE.OrbitControls) { msg.textContent = '3D prikaz nije dostupan: biblioteka se nije učitala.'; }
+else {
+  const k = 0.001;
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+  stage.appendChild(renderer.domElement);
+  msg.remove();
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minDistance = 6; controls.maxDistance = 60;
+  const CAMS = {full: [[-6.8, 7.6, 11.5], [5, 2.9, -4]], top0: [[4.2, 12.5, 4.2], [5, 0.4, -4.3]], top1: [[4.2, 15.3, 4.2], [5, 3.2, -4.3]]};
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fly = null;
+  function goTo(name) {
+    const [p, t] = CAMS[name];
+    const to = {p: new THREE.Vector3(...p), t: new THREE.Vector3(...t)};
+    if (still) { camera.position.copy(to.p); controls.target.copy(to.t); controls.update(); return; }
+    fly = {from: {p: camera.position.clone(), t: controls.target.clone()}, to, t0: performance.now()};
+  }
+  const home = () => goTo('full');
+  camera.position.set(...CAMS.full[0]); controls.target.set(...CAMS.full[1]); controls.update();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f86, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+  sun.position.set(-12, 18, 14); sun.target.position.set(5, 0, -4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60});
+  scene.add(sun, sun.target);
+
+  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
+  const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({color, roughness: 0.85, metalness: 0, clippingPlanes: [cut], clipShadows: true, ...extra});
+  const MAT = {
+    wall: mat(0xf2efe9), inner: mat(0xe9e5dd), slab: mat(0xe2ded6), floor: mat(0xd9c3a0), plinth: mat(0x8d9192),
+    roof: mat(0xb5452c), chim: mat(0x9a9d9e), door: mat(0x8a5a35), frame: mat(0x3b4045), stair: mat(0xcfcac2),
+    glass: mat(0x8fc1ea, {transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false}),
+    ground: new THREE.MeshStandardMaterial({color: 0x9fb48b, roughness: 1})
+  };
+  const edgeMat = new THREE.LineBasicMaterial({color: 0x2a2f34, transparent: true, opacity: 0.35, clippingPlanes: [cut]});
+  const groups = {base: new THREE.Group(), upper: new THREE.Group(), roof: new THREE.Group()};
+  Object.values(groups).forEach(g => scene.add(g));
+
+  function add(geo, m, g, edges = true) {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.castShadow = m !== MAT.glass; mesh.receiveShadow = true;
+    g.add(mesh);
+    if (edges) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
+    return mesh;
+  }
+  // box in model mm: x0..x1, y0..y1 (plan), z0..z1 (height)
+  function box(x0, y0, z0, x1, y1, z1, m, g, edges = true) {
+    if (x1 - x0 < 1 || y1 - y0 < 1 || z1 - z0 < 1) return;
+    const mesh = add(new THREE.BoxGeometry((x1 - x0) * k, (z1 - z0) * k, (y1 - y0) * k), m, g, edges);
+    mesh.position.set((x0 + x1) / 2 * k, (z0 + z1) / 2 * k, -(y0 + y1) / 2 * k);
+  }
+  // prism: polygon in the (y, z) plane, extruded along x from x0 to x1
+  function prism(poly, x0, x1, m, g) {
+    const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p[0] * k, p[1] * k)));
+    const mesh = add(new THREE.ExtrudeGeometry(sh, {depth: (x1 - x0) * k, bevelEnabled: false}), m, g);
+    mesh.rotation.y = Math.PI / 2; mesh.position.x = x0 * k;
+  }
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), MAT.ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.set(5, M.TERRAIN * k - 0.002, -4); ground.receiveShadow = true;
+  scene.add(ground);
+
+  const {LX, LY, T, FF, CLEAR, SLAB, ATTIC} = M;
+  box(0, 0, M.TERRAIN, LX, LY, -20, MAT.plinth, groups.base);                     // plinth and ground slab
+  box(0, 0, -20, LX, LY, 0, MAT.floor, groups.base, false);                         // floor finish (own layer: no z-fighting)
+  box(2420, LY, M.TERRAIN, 3820, LY + 600, -20, MAT.plinth, groups.base);          // entrance platform and step
+  box(2420, LY + 600, M.TERRAIN, 3820, LY + 900, -170, MAT.plinth, groups.base);
+
+  // walls of one floor with their openings: solid runs, parapets below windows, lintels above
+  function walls(f, z0, g) {
+    const ops = f.doors.map(d => ({r: d.r, s: 0, h: M.DOOR_H, door: true})).concat(f.windows.map(w => ({r: w.r, s: w.s, h: w.h})));
+    for (const r of f.walls) {
+      const alongX = r[2] - r[0] >= r[3] - r[1];
+      const a = alongX ? 0 : 1, b = alongX ? 1 : 0;   // a: axis along the wall, b: across
+      const mine = ops.filter(o => o.r[b] >= r[b] - 1 && o.r[b + 2] <= r[b + 2] + 1 && o.r[a] < r[a + 2] && o.r[a + 2] > r[a]).sort((p, q) => p.r[a] - q.r[a]);
+      const m = r[0] === 0 || r[1] === 0 || r[2] === LX || r[3] === LY ? MAT.wall : MAT.inner;
+      const piece = (u0, u1, zA, zB) => alongX ? box(u0, r[1], z0 + zA, u1, r[3], z0 + zB, m, g) : box(r[0], u0, z0 + zA, r[2], u1, z0 + zB, m, g);
+      let u = r[a];
+      for (const o of mine) {
+        piece(u, o.r[a], 0, CLEAR);
+        piece(o.r[a], o.r[a + 2], 0, o.s);
+        piece(o.r[a], o.r[a + 2], o.h, CLEAR);
+        const mid = (r[b] + r[b + 2]) / 2, th = o.door ? 40 : 30;
+        const fill = (u0, u1, zA, zB, mm, e) => alongX ? box(u0, mid - th / 2, z0 + zA, u1, mid + th / 2, z0 + zB, mm, g, e) : box(mid - th / 2, u0, z0 + zA, mid + th / 2, u1, z0 + zB, mm, g, e);
+        if (o.door) fill(o.r[a] + 20, o.r[a + 2] - 20, 0, o.h - 20, MAT.door, true);
+        else {
+          fill(o.r[a] + 50, o.r[a + 2] - 50, o.s + 50, o.h - 50, MAT.glass, false);
+          for (const [p0, p1, q0, q1] of [[o.r[a], o.r[a] + 50, o.s, o.h], [o.r[a + 2] - 50, o.r[a + 2], o.s, o.h], [o.r[a], o.r[a + 2], o.s, o.s + 50], [o.r[a], o.r[a + 2], o.h - 50, o.h]])
+            fill(p0, p1, q0, q1, MAT.frame, false);
+          if (o.r[a + 2] - o.r[a] >= 1500) { const c = (o.r[a] + o.r[a + 2]) / 2; fill(c - 25, c + 25, o.s, o.h, MAT.frame, false); }
+        }
+        u = o.r[a + 2];
+      }
+      piece(u, r[a + 2], 0, CLEAR);
+    }
+  }
+  walls(M.floors[0], FF[0], groups.base);
+  walls(M.floors[1], FF[1], groups.upper);
+
+  // first-floor slab around the stairwell (3820..6610 x 5800..7700), floor finish on top
+  for (const [x0, y0, x1, y1] of [[0, 0, LX, 5800], [0, 7700, LX, LY], [0, 5800, 3820, 7700], [6610, 5800, LX, 7700]]) {
+    box(x0, y0, CLEAR, x1, y1, FF[1] - 20, MAT.slab, groups.upper);
+    box(Math.max(x0, T), Math.max(y0, T), FF[1] - 20, Math.min(x1, LX - T), Math.min(y1, LY - T), FF[1], MAT.floor, groups.upper, false);
+  }
+  box(0, 0, FF[1] + CLEAR, LX, LY, ATTIC, MAT.slab, groups.roof);                  // attic slab
+  for (const r of [[0, 0, LX, T], [0, LY - T, LX, LY]]) box(r[0], r[1], ATTIC, r[2], r[3], M.ZU0, MAT.wall, groups.roof);
+  const gable = [[0, M.ZU0], [LY, M.ZU0], [LY / 2, M.RIDGE_U]];          // gable walls up to the roof underside
+  prism(gable, 0, T, MAT.wall, groups.roof);
+  prism(gable, LX - T, LX, MAT.wall, groups.roof);
+  const O = M.OVH;
+  prism([[-O, M.EAVE_U], [LY / 2, M.RIDGE_U], [LY + O, M.EAVE_U], [LY + O, M.EAVE_T], [LY / 2, M.RIDGE_T], [-O, M.EAVE_T]], -O, LX + O, MAT.roof, groups.roof);
+  const c = M.CHIM;
+  box(c[0], c[1], 0, c[2], c[3], ATTIC, MAT.chim, groups.base);
+  box(c[0], c[1], ATTIC, c[2], c[3], M.CH_TOP, MAT.chim, groups.roof);
+  box(c[0] - 60, c[1] - 60, M.CH_TOP, c[2] + 60, c[3] + 60, M.CH_TOP + 80, MAT.frame, groups.roof);
+
+  // stair: lower flight rising east (y 5800..6700), landing, upper flight rising west (y 6800..7700)
+  const R = M.RISER, TR = M.TREAD, N = M.RISERS, xl = 3820 + TR * (N - 1);
+  for (let i = 0; i < N - 1; i++) box(3820 + TR * i, 5800, Math.max(0, R * (i + 1) - 350), 3820 + TR * (i + 1), 6700, R * (i + 1), MAT.stair, groups.base);
+  box(xl, 5800, R * N - 150, 6610, 7700, R * N, MAT.stair, groups.base);
+  for (let i = 0; i < N - 1; i++) box(xl - TR * (i + 1), 6800, R * N + R * (i + 1) - 350, xl - TR * i, 7700, R * N + R * (i + 1), MAT.stair, groups.base);
+
+  // controls
+  const cutIn = document.getElementById('cutH'), cutOut = document.getElementById('cutOut');
+  const views = [...document.querySelectorAll('#views button')];
+  function setCut(h, fromView) {
+    const top = +cutIn.max;
+    cut.constant = h >= top ? 99 : h;
+    cutIn.value = Math.min(h, top);
+    cutOut.value = h >= top ? 'bez reza' : lvl(Math.round(h * 1000)) + ' m';
+    if (!fromView) views.forEach(b => b.setAttribute('aria-pressed', 'false'));
+  }
+  views.forEach(b => b.addEventListener('click', () => {
+    views.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    setCut(+b.dataset.cut, true);
+    goTo(b.dataset.cam);
+  }));
+  cutIn.addEventListener('input', () => setCut(+cutIn.value, false));
+  document.getElementById('roofChk').addEventListener('change', e => { groups.roof.visible = e.target.checked; });
+  document.getElementById('resetCam').addEventListener('click', home);
+  setCut(99, true);
+
+  const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+  renderer.setAnimationLoop(now => {
+    if (fly) {
+      const u = Math.min(1, (now - fly.t0) / 700), e = u * u * (3 - 2 * u);
+      camera.position.lerpVectors(fly.from.p, fly.to.p, e); controls.target.lerpVectors(fly.from.t, fly.to.t, e);
+      if (u === 1) fly = null;
+    }
+    controls.update(); renderer.render(scene, camera);
+  });
+}
+}
+</script>
+</body></html>
