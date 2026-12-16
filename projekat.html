@@ -503,12 +503,14 @@ const FURN = {
     [[9.70, 1.80, .35, .35], 0, 'ceil'],
     [[10.30, 3.95, .40, 1.00], .8, 'console:W'], [[4.62, 3.86, .38, .38], 1.2, 'plant'], [[7.60, 5.12, 1.00, .03], 1.5, 'art:N'],    // hol
     [[6.10, 4.30, .35, .35], 0, 'ceil'], [[9.10, 4.10, .35, .35], 0, 'ceil'],
-    [[.30, 5.60, 2.00, .90], .5, 'bed:E:1'], [[.30, 6.55, .40, .40], .5, 'night:E'], [[2.55, 5.35, 1.80, .60], 2.2, 'wardrobe:S'],   // dječija 1
-    [[2.20, 8.10, 1.30, .60], .75, 'desk:N'], [[2.62, 7.52, .45, .45], .45, 'chair:S'], [[5.00, 6.40, .40, 1.20], 1.8, 'shelf:W'],
-    [[1.20, 6.85, 1.80, 1.20], .01, 'rug:S:3'], [[2.85, 6.85, .45, .45], 0, 'ceil'],
-    [[8.70, 5.60, 2.00, .90], .5, 'bed:W:2'], [[10.30, 6.55, .40, .40], .5, 'night:W'], [[6.65, 5.35, 1.80, .60], 2.2, 'wardrobe:S'],   // dječija 2
-    [[7.50, 8.10, 1.30, .60], .75, 'desk:N'], [[7.92, 7.52, .45, .45], .45, 'chair:S'], [[5.60, 6.40, .40, 1.20], 1.8, 'shelf:E'],
-    [[7.30, 6.85, 1.80, 1.20], .01, 'rug:S:3'], [[8.15, 6.85, .45, .45], 0, 'ceil'],
+    [[.30, 5.35, 2.00, .90], .5, 'bed:E:1'], [[.30, 6.35, .40, .40], .5, 'night:E'], [[.30, 7.80, 2.00, .90], .5, 'bed:E:3'],   // dječija 1: dva dječaka
+    [[2.45, 5.35, 2.00, .60], 2.2, 'wardrobe:S'], [[2.55, 8.10, 2.40, .60], .75, 'desk:N'], [[2.95, 7.52, .45, .45], .45, 'chair:S'],
+    [[4.10, 7.52, .45, .45], .45, 'chair:S'], [[5.00, 6.40, .40, 1.20], 1.8, 'shelf:W'],
+    [[2.45, 6.15, 2.00, 1.25], .01, 'rug:S:3'], [[2.85, 6.85, .45, .45], 0, 'ceil'],
+    [[8.70, 5.35, 2.00, .90], .5, 'bed:W:2'], [[10.30, 6.35, .40, .40], .5, 'night:W'], [[8.70, 7.80, 2.00, .90], .5, 'bed:W:4'],   // dječija 2: dvije djevojčice
+    [[6.55, 5.35, 2.00, .60], 2.2, 'wardrobe:S'], [[6.05, 8.10, 2.40, .60], .75, 'desk:N'], [[7.60, 7.52, .45, .45], .45, 'chair:S'],
+    [[6.45, 7.52, .45, .45], .45, 'chair:S'], [[5.60, 6.40, .40, 1.20], 1.8, 'shelf:E'],
+    [[6.55, 6.15, 2.00, 1.25], .01, 'rug:S:4'], [[8.15, 6.85, .45, .45], 0, 'ceil'],
   ],
 };
 for (const k in FURN) { const p = plans[k]; p.noFdim = true; for (const [r, h, kd] of FURN[k]) { p.furn.push(r); p.fh.push(h); p.fk.push(kd); } }
@@ -662,9 +664,9 @@ function view3d(P, id, opt) {
   // ---------- namještaj: modeli složeni od kutija; u ide po širini, v od leđa (zid) prema frontu ----------
   const M = { wood: hex('#b58d62'), woodD: hex('#8c6a49'), white: hex('#f3f1ec'), whiteD: hex('#d6d3cc'), top: hex('#55524e'), steel: hex('#b9bec3'),
               steelD: hex('#8a9096'), black: hex('#26262a'), screen: hex('#3b4652'), fab: hex('#7f8d9b'), fabL: hex('#9eabb8'), mat: hex('#f2eee6'),
-              pil: hex('#ffffff'), duv: hex('#9fb6c9'), duv2: hex('#e3b9a4'), duv3: hex('#b5cfa8'), cer: hex('#fbfbf9'), gap: hex('#5a5148'),
+              pil: hex('#ffffff'), duv: hex('#9fb6c9'), duv2: hex('#e3b9a4'), duv3: hex('#b5cfa8'), duv4: hex('#d9a3b4'), cer: hex('#fbfbf9'), gap: hex('#5a5148'),
               red: hex('#b5533c'), grey: hex('#a3a6a8'), dgrey: hex('#6e7377'), mirror: hex('#cfe2ec'),
-              rug: hex('#c9b79c'), rug2: hex('#7d3b32'), rug3: hex('#8fa3b5'), pot: hex('#b86b48'), leaf: hex('#4d6b33'), shade: hex('#fbf3e2'),
+              rug: hex('#c9b79c'), rug2: hex('#7d3b32'), rug3: hex('#8fa3b5'), rug4: hex('#c7a6b8'), pot: hex('#b86b48'), leaf: hex('#4d6b33'), shade: hex('#fbf3e2'),
               art1: hex('#3d6478'), art2: hex('#c8955a'), towel: hex('#e6dccb') };
   const PAL = [M.duv, M.duv2, M.duv3, M.whiteD, M.woodD, M.fab, M.red];
   function furnish(v, g, f, kind, h) {
@@ -768,7 +770,7 @@ function view3d(P, id, opt) {
         b(.06, w - .06, 0, .1, .06, d - .06, M.black); b(0, w, .1, .3, 0, d, M.wood); b(.03, w - .03, .3, .5, .08, d - .02, M.mat); b(0, w, 0, 1, 0, .06, M.wood);
         if (flag) b(.12, w - .12, .5, .6, .14, .52, M.pil);
         else { b(.12, w / 2 - .06, .5, .6, .14, .52, M.pil); b(w / 2 + .06, w - .12, .5, .6, .14, .52, M.pil); }
-        b(0, w, .38, .57, .65, d, flag === '1' ? M.duv : flag === '2' ? M.duv2 : M.duv3); b(-.01, w + .01, .3, .55, d - .25, d, flag === '1' ? M.duv : flag === '2' ? M.duv2 : M.duv3);
+        { const dv = flag === '1' ? M.duv : flag === '2' ? M.duv2 : flag === '4' ? M.duv4 : M.duv3; b(0, w, .38, .57, .65, d, dv); b(-.01, w + .01, .3, .55, d - .25, d, dv); }
         break;
       case 'night':
         b(.03, w - .03, 0, .05, .03, d - .05, M.black); b(0, w, .05, .5, 0, d - .02, M.wood); hline(0, w, .28, d - .02);
@@ -791,7 +793,7 @@ function view3d(P, id, opt) {
         b(.06, w - .06, .2, .55, d - .02, d - .008, M.steelD); b(.06, w / 2, .6, .78, d - .02, d - .008, M.black);
         b(.24, .36, .85, 1.6, .04, .16, M.steelD); b(.24, .36, 1.48, 1.6, -.3, .04, M.steelD);
         break;
-      case 'rug': b(0, w, 0, .012, 0, d, flag === '2' ? M.rug2 : flag === '3' ? M.rug3 : M.rug); if (flag === '2') b(.05, w - .05, .012, .014, .05, .25, M.art2); break;
+      case 'rug': b(0, w, 0, .012, 0, d, flag === '2' ? M.rug2 : flag === '3' ? M.rug3 : flag === '4' ? M.rug4 : M.rug); if (flag === '2') b(.05, w - .05, .012, .014, .05, .25, M.art2); break;
       case 'plant': b(w * .2, w * .8, 0, Math.min(.4, h * .3), d * .2, d * .8, M.pot); b(0, w, Math.min(.4, h * .3), h, 0, d, M.leaf); break;   // lišće: u 3D grm
       case 'ceil': b(0, w, wallH - .05, wallH, 0, d, M.shade); break;                                            // plafonjera
       case 'pend':                                                                                           // viseća lampa: gajtan, sjenilo, svijetli donji dio
@@ -1331,6 +1333,7 @@ function initReal() {
     duvet1: S({ map: tex(256, .5, weave('#8ca6bc')), roughness: .95 }),
     duvet2: S({ map: tex(256, .5, weave('#d7a58b')), roughness: .95 }),
     duvet3: S({ map: tex(256, .5, weave('#a5c196')), roughness: .95 }),
+    duvet4: S({ map: tex(256, .5, weave('#d39cae')), roughness: .95 }),
     ceramic: S({ color: '#fbfbf9', roughness: .08 }),
     gap: S({ color: '#3e3a36', roughness: .8 }),
     redPaint: S({ color: '#a9472f', roughness: .6 }),
@@ -1356,6 +1359,7 @@ function initReal() {
     rugB: S({ map: tex(256, .6, weave('#c9b79c')), roughness: 1 }),
     rugR: S({ map: tex(256, .6, weave('#7d3b32')), roughness: 1 }),
     rugS: S({ map: tex(256, .6, weave('#8fa3b5')), roughness: 1 }),
+    rugP: S({ map: tex(256, .6, weave('#c7a6b8')), roughness: 1 }),
     terracotta: S({ map: tex(256, 1, plain('#b86b48', 10, .06)), roughness: .85 }),
     art1: S({ map: tex(256, 1.1, painting(['#e6dfcf', '#3d6478', '#c9b48a', '#6f8f6a', '#283c4a'])), roughness: .7 }),
     art2: S({ map: tex(256, 1.1, painting(['#efe6d6', '#c8955a', '#9c4a32', '#d9c4a0', '#5a6a54'])), roughness: .7 }),
@@ -1366,9 +1370,9 @@ function initReal() {
   for (const [k, sc] of [['plaster', .15], ['facade', 1], ['stoneClad', 3], ['chimney', 3], ['parquet', .6], ['oak', .35], ['walnut', .35], ['paving', 2.5],
     ['slabs', 2], ['deck', 1.5], ['tileG', 1], ['tileW', 1], ['wallTile', .8], ['grass', 2], ['grassV', 2], ['gravel', 2.5], ['concrete', .35], ['carpet', 1], ['stone', .5],
     ['olive', 3], ['cypress', 3], ['leaves', 3], ['leavesD', 3], ['bush', 3],
-    ['fabric', 1.2], ['fabricL', 1.2], ['linen', .8], ['duvet1', .8], ['duvet2', .8], ['duvet3', .8], ['roof', .8], ['rugB', 1.5], ['rugR', 1.5], ['rugS', 1.5], ['terracotta', 1]])
+    ['fabric', 1.2], ['fabricL', 1.2], ['linen', .8], ['duvet1', .8], ['duvet2', .8], ['duvet3', .8], ['duvet4', .8], ['rugP', 1.5], ['roof', .8], ['rugB', 1.5], ['rugR', 1.5], ['rugS', 1.5], ['terracotta', 1]])
     if (MAT[k] && MAT[k].map) { MAT[k].bumpMap = MAT[k].map; MAT[k].bumpScale = sc; }
-  const BYKEY = { 'M.rug': 'rugB', 'M.rug2': 'rugR', 'M.rug3': 'rugS', 'M.pot': 'terracotta', 'M.shade': 'glow', 'M.art1': 'art1', 'M.art2': 'art2', 'M.towel': 'linen', 'C.cut': 'cut', 'C.stair': 'stone', 'C.shaft': 'concrete', 'C.glass': 'glass', 'C.furn': 'oak', 'C.furnTop': 'oak',
+  const BYKEY = { 'M.rug': 'rugB', 'M.rug2': 'rugR', 'M.rug3': 'rugS', 'M.rug4': 'rugP', 'M.duv4': 'duvet4', 'M.pot': 'terracotta', 'M.shade': 'glow', 'M.art1': 'art1', 'M.art2': 'art2', 'M.towel': 'linen', 'C.cut': 'cut', 'C.stair': 'stone', 'C.shaft': 'concrete', 'C.glass': 'glass', 'C.furn': 'oak', 'C.furnTop': 'oak',
     'M.wood': 'oak', 'M.woodD': 'walnut', 'M.white': 'lacquer', 'M.whiteD': 'lacquerD', 'M.top': 'counter', 'M.steel': 'steel', 'M.steelD': 'steelD',
     'M.black': 'black', 'M.screen': 'screen', 'M.fab': 'fabric', 'M.fabL': 'fabricL', 'M.mat': 'linen', 'M.pil': 'linenW', 'M.duv': 'duvet1',
     'M.duv2': 'duvet2', 'M.duv3': 'duvet3', 'M.cer': 'ceramic', 'M.gap': 'gap', 'M.grey': 'greyPaint', 'M.dgrey': 'frame', 'M.mirror': 'mirror' };
