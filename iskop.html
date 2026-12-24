@@ -180,6 +180,7 @@
     <li>Teren je iz geodetskog snimka. Kote su od ±0,00 = 438,60 m n.v.</li>
     <li>Jama: tlocrt kuće s radnim prostorom 1,0 m. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
     <li>Kolski pristup prati teren, s nasipom do oko 0,3 m.</li>
+    <li>Plato: zemlja iz prostora koji zauzima kuća nasipa se južno od jame do kote −0,40 (ispod budućeg tampona i ploča). Kosine nasipa 1 : 1,5 i zbijanje 1 : 1 su pretpostavke.</li>
   </ul>
 
   <div style="display:none">
@@ -1290,6 +1291,7 @@ function initReal() {
     cut: S({ color: '#3b3835', roughness: .9 }),
     concrete: S({ map: tex(256, 2, plain('#a7a299', 14, .08)), roughness: .9 }),
     earth: S({ map: tex(512, 2.5, plain('#8b6b4a', 9, .05)), roughness: 1 }),              // iskopana zemlja
+    fill: S({ map: tex(512, 2.5, plain('#b39870', 9, .05)), roughness: 1 }),               // nasip platoa
     road: S({ map: tex(256, 2, plain('#9b978f', 12, .07)), roughness: .95 }),            // kolski pristup (beton)
     asphalt: S({ map: tex(256, 2, plain('#55565a', 14, .1)), roughness: .95 }),         // javni put
     meda: S({ color: '#d81e1e', emissive: '#d81e1e', emissiveIntensity: .45, roughness: .6 }),   // međa parcele
@@ -1711,10 +1713,24 @@ function initReal() {
   const hWide = (x, z) => { const d = pitD(x, z), n = hNat(x, z); return Math.min(n, PB + d / PK); };          // široki iskop
   const hPit = (x, z) => pitD(x, z) === 0 && inFoot(x, z) ? Math.min(hNat(x, z), TB) : hWide(x, z);
   const dug = (x, z) => hPit(x, z) < hNat(x, z) - .03;
+  // ---------- plato od iskopane zemlje: nasip južno od jame do kote FT, kosine 1 : 1,5; dužina platoa po zapremini ----------
+  const FT = -.40, XE = W + 1.5;                                                  // gornja ploha nasipa (ispod tampona i ploča platoa); istočna ivica
+  const vol = (f, x0, x1, z0, z1, st = .2) => { let v = 0; for (let z = z0; z < z1; z += st) for (let x = x0; x < x1; x += st) v += f(x + st / 2, z + st / 2) * st * st; return v; };
+  const vHouse = vol((x, z) => Math.max(0, hNat(x, z) - PB) + (inFoot(x, z) ? Math.max(0, Math.min(hNat(x, z), PB) - TB) : 0), -.1, W + .1, -.1, H + .1, .1);   // prostor koji zauzima kuća: ta zemlja ide u plato
+  const roadE = (() => { const T = []; for (let q = 0; q <= ACC.L; q += .25) { const [x, z, dx, dz] = ACC.at(q); T.push([z - dx * (ACC.hw + .15), x + dz * (ACC.hw + .15), accL(q)]); }
+    return z => T.reduce((b, q) => Math.abs(q[0] - z) < Math.abs(b[0] - z) ? q : b); })();   // istočna ivica puta na datom z: [z, x, kota]
+  const xwT = []; for (let z = PIT[3]; z <= 45; z += .25) { const b = roadE(z); xwT.push(Math.max(PIT[0], b[1] + .3 + SL * Math.max(0, FT - b[2]))); }
+  const xw = z => xwT[Math.min(xwT.length - 1, Math.max(0, Math.round((z - PIT[3]) / .25)))];   // zapadna ivica platoa: kosina nasipa ne dolazi na put
+  let ZP = PIT[3];                                                                // južna ivica platoa
+  const fillTop = (x, z) => { const zi = Math.min(ZP, Math.max(PIT[3], z)), d = Math.hypot(Math.max(xw(zi) - x, 0, x - XE), Math.max(z - ZP, PIT[3] - z, 0)); return FT - d / SL; };
+  const fillH = (x, z) => z < PIT[3] ? 0 : Math.max(0, fillTop(x, z) - hPit(x, z));
+  const vFill = () => vol(fillH, -8, 24, PIT[3], ZP + 8);
+  { let a = PIT[3], b = 34; for (let k = 0; k < 14; k++) { ZP = (a + b) / 2; if (vFill() < vHouse) a = ZP; else b = ZP; } }   // zapremina nasipa = zemlja za plato (zbijeno 1 : 1)
+  const filled = (x, z) => fillH(x, z) > .03;
   const hTer = (x, z) => {
     const a = ACC.proj(x, z); if (a.d < ACC.hw + .15 && a.s > 1e-3) return accL(a.s) - .1;
     const r = ROAD.proj(x, z); if (r.d < ROAD.hw) return roadL(r.s) - .1;
-    let g = hPit(x, z);
+    let g = hPit(x, z) + fillH(x, z);
     const T = roadL(r.s), d = Math.max(0, r.d - ROAD.hw); g = Math.min(Math.max(g, T - .07 - d / SL), T - .07 + d / SL);
     const Ta = accL(a.s), da = Math.max(0, a.d - ACC.hw - .15); g = Math.min(Math.max(g, Ta - .07 - da / SL), Ta - .07 + da / SL);   // pristup: mali usjek i nasip, škarpa s obje strane
     return g;
@@ -1733,17 +1749,17 @@ function initReal() {
       for (const z of zs) for (const x of xs) { pos.push(x, hTer(x, z), z); uv.push(x, z); const n = gn(x, z), d = Math.hypot(x - W / 2, z - H / 2);
         col.push(.86 + .22 * n + (d > 25 ? .05 : 0), .9 + .14 * n, .78 + .12 * n - (d > 25 ? .05 : 0)); }
       const nx = xs.length;
-      const idxE = [], dg = []; for (const z of zs) for (const x of xs) dg.push(dug(x, z));
+      const idxE = [], idxF = [], dg = [], fl = []; for (const z of zs) for (const x of xs) { dg.push(dug(x, z)); fl.push(filled(x, z)); }
       for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d);
-        if (dg[a] || dg[b] || dg[c] || dg[d]) idxE.push(a, c, b, b, c, d); }
+        if (fl[a] || fl[b] || fl[c] || fl[d]) idxF.push(a, c, b, b, c, d); else if (dg[a] || dg[b] || dg[c] || dg[d]) idxE.push(a, c, b, b, c, d); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       geo.setIndex(idx); geo.computeVertexNormals();
-      const eset = new Set(); for (let k = 0; k < idxE.length; k += 3) eset.add(idxE[k] + ',' + idxE[k + 1] + ',' + idxE[k + 2]);
+      const eset = new Set(); for (const ix of [idxE, idxF]) for (let k = 0; k < ix.length; k += 3) eset.add(ix[k] + ',' + ix[k + 1] + ',' + ix[k + 2]);
       const idxG = []; for (let k = 0; k < idx.length; k += 3) if (!eset.has(idx[k] + ',' + idx[k + 1] + ',' + idx[k + 2])) idxG.push(idx[k], idx[k + 1], idx[k + 2]);
       const part = (ix, mat) => { const g2 = new THREE.BufferGeometry(); for (const k of ['position', 'uv', 'color', 'normal']) g2.setAttribute(k, geo.attributes[k]); g2.setIndex(ix);
         const m = new THREE.Mesh(g2, mat); m.receiveShadow = true; bankG.slope.add(m); };
-      part(idxG, MAT.grassV); part(idxE, MAT.earth); scene.add(bankG.slope);                    // iskopano: zemlja
+      part(idxG, MAT.grassV); part(idxE, MAT.earth); part(idxF, MAT.fill); scene.add(bankG.slope);   // iskopano: zemlja; nasip platoa: svjetlija zemlja
     }
     const B = makeBufs();
     const slab = n => n[1] > .5 ? 'slabs' : 'stone', conc = () => 'concrete', fr = () => 'frame';
@@ -1782,7 +1798,7 @@ function initReal() {
     const along = (P, step, f) => { for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / step));
       for (let k = 0; k < n; k++) f(ax + (bx - ax) * (k + .5) / n, az + (bz - az) * (k + .5) / n); } };
     { let run = []; const flush = () => { if (run.length > 1) wallLine(run, .28); run = []; };
-      along(SURVEY.found, .5, (x, z) => { if (ACC.proj(x, z).d < ACC.hw + .3) return flush(); const h = hTer(x, z); run.push([x, z, h - .3, h + .3]); });   // dio u trasi pristupa se uklanja
+      along(SURVEY.found, .5, (x, z) => { if (ACC.proj(x, z).d < ACC.hw + .3 || filled(x, z)) return flush(); const h = hTer(x, z); run.push([x, z, h - .3, h + .3]); });   // dio u trasi pristupa se uklanja
       flush(); }
     // međe parcela 3523 (kuća) i 3524 (pristup): crvena traka po terenu i kolčići u tjemenima
     for (const k of ['3523', '3524']) { const P = SURVEY.parcels[k]; if (!P) continue; const C = [...P, P[0]];
@@ -1882,7 +1898,7 @@ function initReal() {
   composer.addPass(gtao); composer.addPass(bloom); composer.addPass(new OutputPass());
 
   const HOME = {
-    house: [new THREE.Vector3(-12, 11, 25), new THREE.Vector3(W / 2 - 1, -.5, H / 2 + 3)],
+    house: [new THREE.Vector3(-15, 15, 34), new THREE.Vector3(W / 2 - 1, -1, H / 2 + 7)],
     upper: [new THREE.Vector3(-4.5, 17, 17), new THREE.Vector3(W / 2, FH, H / 2)],
     attic: [new THREE.Vector3(-5, 18.5, 16), new THREE.Vector3(W / 2, ye, H / 2)],
     ground: [new THREE.Vector3(-4.5, 14, 17), new THREE.Vector3(W / 2, 0, H / 2)],
@@ -1907,6 +1923,8 @@ function initReal() {
     for (const [x, z, n] of [[PIT[0], PIT[1], 'SZ'], [PIT[2], PIT[1], 'SI'], [PIT[2], PIT[3], 'JI'], [PIT[0], PIT[3], 'JZ']]) {
       const t = hNat(x, z); put(x, Math.max(t, PB) + .1, z, `${n}: teren ${km(t)}, dubina ${Math.max(0, t - PB).toFixed(2).replace('.', ',')} m`, 'door'); }
     const [ax, az] = ACC.at(ACC.L * .55); put(ax, accL(ACC.L * .55) + .2, az, 'kolski pristup', 'door');
+    { const zm = (PIT[3] + ZP) / 2, xs2 = (xw(ZP - .5) + XE) / 2; put((xw(zm) + XE) / 2, FT + .05, zm, `plato od iskopa ${km(FT)} · ${nv(FT)}`, 'win');
+      put(xs2, FT + .1, ZP - .3, `nasip ${fillH(xs2, ZP - .3).toFixed(2).replace('.', ',')} m`, 'door'); }
   }
   let dimsOn = true;
   const dbtn = document.getElementById('r3d-dims');
@@ -2126,6 +2144,10 @@ function initReal() {
     dmax = Math.max(dmax, dep(PIT[0], PIT[1]), dep(PIT[2], PIT[1]), dep(PIT[2], PIT[3]), dep(PIT[0], PIT[3]));
     const rows = [['Dno jame', `${f(PIT[2] - PIT[0], 2)} × ${f(PIT[3] - PIT[1], 2)} m, kota −0,48 (${f(SURVEY.z00 + PB, 2)} m n.v.)`],
       ['Široki iskop (sraslo)', `oko ${Math.round(vw / 5) * 5} m³`], ['Temeljni rovovi do −1,10', `oko ${Math.round(vt)} m³`],
+      ['Zemlja za plato (prostor koji zauzima kuća)', `oko ${Math.round(vHouse / 5) * 5} m³`],
+      ['Vraća se oko kuće (radni prostor i kosine jame)', `oko ${Math.round((vw + vt - vHouse) / 5) * 5} m³`],
+      ['Plato od iskopa', `nasip oko ${Math.round(vFill() / 5) * 5} m³, do ${f(ZP - H)} m južno od kuće, kota −0,40 (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
+      ['Ravna površina platoa', `oko ${Math.round(vol((x, z) => filled(x, z) && fillTop(x, z) > FT - 1e-6 ? 1 : 0, -8, 24, PIT[3], ZP + 1) / 5) * 5} m², najveća visina nasipa ${f(Math.max(...Array.from({ length: 300 }, (_, k) => fillH(xw(ZP) + (XE - xw(ZP)) * (k % 20) / 19, PIT[3] + (ZP - PIT[3]) * Math.floor(k / 20) / 14))))} m`],
       ['Površina iskopa na terenu', `oko ${Math.round(area)} m²`],
       ['Dubina jame na uglovima', `SZ ${f(dep(PIT[0], PIT[1]))} m · SI ${f(dep(PIT[2], PIT[1]))} m · JI ${f(dep(PIT[2], PIT[3]))} m · JZ ${f(dep(PIT[0], PIT[3]))} m`],
       ['Najveća dubina', `${f(dmax)} m`],
@@ -2134,7 +2156,7 @@ function initReal() {
     const tb = document.getElementById('isk-tab');
     if (tb) tb.innerHTML = '<tr><th>Stavka</th><th>Vrijednost</th></tr>' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   }
-  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, ter: { hNat, hTer, hTop, hPit, hWide, accL, ACC, ROAD, TP, PIT, FOOT }, occ: () => (occlude(), occMs), render: () => { render(); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }, redraw };   // za provjeru
+  window.real3d = { setMode, setVar, setLight, setRoof, setTile, setBank, setPeople, enter: (fk, name) => { const s = spans.find(q => q.fk === fk && q.l[2] === name && (!q.v || q.v === vr)); if (s) enter(fk, s.l); }, leave, camera, controls, ter: { hNat, hTer, hTop, hPit, hWide, accL, ACC, ROAD, TP, PIT, FOOT, fillH, fillTop, xw, vFill, vHouse, get ZP() { return ZP; } }, occ: () => (occlude(), occMs), render: () => { render(); const g = renderer.getContext(), px = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }, redraw };   // za provjeru
 }
 </script>
 </body>
