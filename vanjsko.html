@@ -1659,6 +1659,7 @@ function initReal() {
   const smooth = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
   const PL = FH - .12, PLZ = -2.0, PLX = W + 4.1, WK = W + 2.05, WE = W + 2.25, STZ = 6.8, PE = W + 3.03;   // staza, zid staze, dno stepeništa, istočni kraj platoa
   const WW = -7.6, zW = x => H + 3.27 + 1.57 * x / 11, ZS = zW(-4);               // zapadni plato; kosi južni zid: 3,27 m od JZ, 4,84 m od JI ugla
+  const XR = -3.85, ZR = 6.0;                                                     // rampa pristupa ulazi u zapadni plato do z = ZR (tu je teren u nivou platoa)
   const TP = -.02, TN = PL + .1;                                                  // gornja ploha: plato (suteren), sjeverna staza (prizemlje)
   const hNat = (x, z) => {                                                        // prirodni teren, bilinearno iz mreže
     const S = SURVEY, fx = Math.min(S.nx - 1.001, Math.max(0, x - S.x0)), fz = Math.min(S.nz - 1.001, Math.max(0, z - S.z0));
@@ -1682,7 +1683,7 @@ function initReal() {
     const at = s => { const [x, z] = pt(s), a = pt(s - .6), b = pt(s + .6), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x, z, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };   // tačka i smjer (usrednjen, da se trake spajaju bez rupa)
     return { hw, L, proj, at };
   };
-  const ACC = ribbon([[-5.7, ZS], [-5.5, 13], [-4.9, 16], [-2.4, 20.4], [1, 26], [4.3, 31.6], [5.5, 35], [5.6, 38.9]], 1.75);
+  const ACC = ribbon([[-5.7, ZR], [-5.7, 9], [-5.7, ZS], [-5.5, 13], [-4.9, 16], [-2.4, 20.4], [1, 26], [4.3, 31.6], [5.5, 35], [5.6, 38.9]], 1.75);
   const ROAD = ribbon([[-50, 51.2], [-22, 45.75], [-9, 42.85], [3.6, 40.2], [18, 39.0], [32.6, 38.05], [61, 36.2]], 1.4);
   const roadL = s => { const [x, z] = ROAD.at(s); return hNat(x, z) + .04; };
   const accBot = roadL(ROAD.proj(...ACC.at(ACC.L)).s);
@@ -1690,17 +1691,17 @@ function initReal() {
     const n = Math.ceil(ACC.L / .5), cap = k => { const [x, z, dx, dz] = ACC.at(Math.min(ACC.L, k * .5)); return Math.min(hNat(x, z) + .1, hNat(x + dz * ACC.hw, z - dx * ACC.hw) + .2, hNat(x - dz * ACC.hw, z + dx * ACC.hw) + .2); };
     const raw = Array.from({ length: n + 1 }, (_, k) => cap(k));
     return raw.map((v, k) => { let a = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n, k + 2); j++) { a += raw[j]; c++; }
-      const b = smooth(ACC.L - 2.5, ACC.L, Math.min(ACC.L, k * .5)); return Math.min(a / c, v) * (1 - b) + Math.min(accBot, v + .1) * b; });
+      const s = Math.min(ACC.L, k * .5), b = smooth(ACC.L - 2.5, ACC.L, s), t = smooth(0, 1.5, s); return (TP * (1 - t) + Math.min(a / c, v) * t) * (1 - b) + Math.min(accBot, v + .1) * b; });
   })();
   const accL = s => { const f = Math.min(accT.length - 1.001, Math.max(0, s / .5)), k = Math.floor(f); return accT[k] + (accT[k + 1] - accT[k]) * (f - k); };
-  const inPlat = (x, z) => x >= WW && x <= PE && z >= (x <= 0 ? 0 : H) && z <= (x < -4 ? ZS : zW(x));
+  const inPlat = (x, z) => x >= WW && x <= PE && z >= (x <= 0 ? 0 : H) && z <= (x < XR ? ZR : zW(x));
   const inEst = (x, z) => x >= W && x <= WK && z >= 0 && z < H;
   const inNst = (x, z) => x >= 0 && x <= PLX && z >= PLZ && z < 0;
   const inStair = (x, z) => x >= WE && x <= PLX && z >= 0 && z <= STZ;
   const segD = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return [Math.hypot(x - ax - dx * t, z - az - dz * t), az + dz * t]; };
   const SL = 1.5;                                                                 // škarpa 1 : 1,5 uz ivice bez zida
   const EDGES = [                                                                 // ivice sa škarpom: [ax, az, bx, bz, gornja ploha]
-    [WE, H, PE, H, TP], [PE, H, PE, zW(PE), TP], [WW, 0, WW, ZS, TP],              // plato: sjeveroistok, istok, zapad
+    [WE, H, PE, H, TP], [PE, H, PE, zW(PE), TP], [WW, 0, WW, ZR, TP],              // plato: sjeveroistok, istok, zapad
     [0, PLZ, PLX, PLZ, TN], [PLX, PLZ, PLX, 0, TN], [0, PLZ, 0, -.25, TN],         // sjeverna staza: sjever, istok, zapad
   ];
   const hOut = (x, z, stairs) => {                                                // teren izvan uređenih površina
@@ -1717,15 +1718,15 @@ function initReal() {
   const stairL = z => stairTop(Math.min(stairN - 1, Math.max(0, Math.floor((STZ - z) / stairD - 1e-6))));
   const hTer = (x, z) => {
     if (x > .1 && x < W - .1 && z > .1 && z < H - .1) return -.6;                  // ispod kuće
-    if (inPlat(x, z)) return segD(x, z, -4, ZS, PE, zW(PE))[0] < 1 || segD(x, z, WW, ZS, -4, ZS)[0] < 1 ? Math.min(TP - .12, hNat(x, z)) : TP - .12;   // uz kosi zid je nasip: teren ostaje ispod
+    if (inPlat(x, z)) return segD(x, z, -4, ZS, PE, zW(PE))[0] < 1 || segD(x, z, XR, ZR, XR, ZS)[0] < 1 ? Math.min(TP - .12, hNat(x, z)) : TP - .12;   // uz kosi zid je nasip: teren ostaje ispod
     if (inEst(x, z)) return TP - .12;
     if (inNst(x, z)) return TN - .12;
     if (inStair(x, z)) return stairL(z) - .3;
-    const a = ACC.proj(x, z); if (a.d < ACC.hw + .15 && z > ZS + .2) return accL(a.s) - .1;
+    const a = ACC.proj(x, z); if (a.d < ACC.hw + .15 && z > ZR) return accL(a.s) - .1;
     const r = ROAD.proj(x, z); if (r.d < ROAD.hw) return roadL(r.s) - .1;
     return hOut(x, z, true);
   };
-  const hTop = (x, z) => inPlat(x, z) || inEst(x, z) ? TP : inNst(x, z) ? TN : inStair(x, z) ? stairL(z) : (a => a.d < ACC.hw && z > ZS + .2 ? accL(a.s) : hTer(x, z))(ACC.proj(x, z));   // gornja ploha (ploče, asfalt ili trava)
+  const hTop = (x, z) => inPlat(x, z) || inEst(x, z) ? TP : inNst(x, z) ? TN : inStair(x, z) ? stairL(z) : (a => a.d < ACC.hw && z > ZR ? accL(a.s) : hTer(x, z))(ACC.proj(x, z));   // gornja ploha (ploče, asfalt ili trava)
   const lights = [];                                                              // svjetla koja gore samo uveče
   const bankG = { wall: new THREE.Group(), slope: new THREE.Group() };            // teren (jedna varijanta)
   {
@@ -1766,7 +1767,7 @@ function initReal() {
     // ploče: sjeverna staza (nivo prizemlja), istočna staza i plato zapad + jug do kosog zida (nivo suterena)
     boxInto(B, [0, PLX, PL, TN, PLZ, 0], 0, slab);
     boxInto(B, [W, WK, TP - .1, TP, 0, H], 0, slab);
-    for (let x = WW; x < PE - 1e-6; x += .25) boxInto(B, [x, Math.min(PE, x + .25), TP - .1, TP, x < 0 ? 0 : H, zW(Math.max(-4, x + .125))], 0, slab);
+    for (let x = WW; x < PE - 1e-6; x += .25) boxInto(B, [x, Math.min(PE, x + .25), TP - .1, TP, x < 0 ? 0 : H, x + .125 < XR ? ZR : zW(x + .125)], 0, slab);
     // potporni zid na sjevernoj ivici zapadnog platoa (usjek): visina prati teren iza zida, ograda gdje je pad veći od 1 m
     const nw = [];
     for (let x = WW - .25; x < -1e-6; x += .25) { const t = Math.max(TP + .4, hTer(x + .125, -.3) + .15); boxInto(B, [x, x + .25, TP - .5, t, -.25, 0], 0, conc); if (t - TP > 1) nw.push([x, -.12, t]); }
@@ -1784,9 +1785,9 @@ function initReal() {
     const sw = [], swl = [];
     for (let x = -4; x < PE + .26; x += .5) { const xx = Math.min(PE, x), z = zW(xx) + .1; swl.push([xx, z, Math.min(TP - .1, hNat(xx, z + .4) - .35), TP + .37]); if (Math.round((x + 4) * 2) % 3 === 0 && xx < PE - .3) sw.push([xx + .02, z]); }
     wallLine(swl, .2); sw.push([PE - .02, zW(PE) + .1]); rail(sw, () => TP);
-    { const P = [], rl = [];                                                      // zid platoa prema kolskom pristupu: put dolazi po terenu, plato je iznad
-      for (let x = WW; x < -4 + .01; x += .45) { P.push([x, ZS + .1, Math.min(TP - .1, hNat(x, ZS + .5) - .35), TP + .37]); rl.push([x + .02, ZS + .1]); }
-      wallLine(P, .2); rail(rl.filter((q, i) => i % 3 === 0 || i === rl.length - 1), () => TP); }
+    { const P = [], rl = [];                                                      // zid platoa uz rampu pristupa (rampa prati teren, plato je iznad); ograda gdje je pad veći od 0,5 m
+      for (let z = ZR; z < ZS + .11; z += .475) { const zz = Math.min(ZS + .1, z), lv = accL(ACC.proj(-5.7, zz).s); P.push([XR - .05, zz, Math.min(TP - .1, lv - .3), TP + .37]); if (TP - lv > .5) rl.push([XR - .05, zz]); }
+      wallLine(P, .2); if (rl.length > 1) rail(rl.filter((q, i) => i % 3 === 0 || i === rl.length - 1), () => TP); }
     // kolski pristup: betonska traka od javnog puta do platoa, prati teren; ivičnjaci; javni put
     const strip = (R, lev, mk, s0, s1) => {
       for (let s = s0; s < s1 - 1e-6; s += .5) {
@@ -1798,7 +1799,7 @@ function initReal() {
     };
     strip(ACC, accL, 'road', 0, ACC.L); strip(ROAD, roadL, 'asphalt', 0, ROAD.L);
     for (const sg of [-1, 1]) { const P = [];
-      for (let s = 0; s < ACC.L + .24; s += .5) { const ss = Math.min(ACC.L, s), [x, z, dx, dz] = ACC.at(ss), ex = x + sg * dz * (ACC.hw + .1), ez = z - sg * dx * (ACC.hw + .1); if (ROAD.proj(ex, ez).d < ROAD.hw + .15) break;
+      for (let s = 0; s < ACC.L + .24; s += .5) { const ss = Math.min(ACC.L, s), [x, z, dx, dz] = ACC.at(ss), ex = x + sg * dz * (ACC.hw + .1), ez = z - sg * dx * (ACC.hw + .1); if (ROAD.proj(ex, ez).d < ROAD.hw + .15) break; if (sg > 0 && ez < ZS + .3) continue;
         P.push([ex - sg * dz * .025, ez + sg * dx * .025, accL(ss) - .2, accL(ss) + .12]); }
       wallLine(P, .15); }                                                          // ivičnjak
     // raniji temelji uz put (po snimku): nizak betonski obris
