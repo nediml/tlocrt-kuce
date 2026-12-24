@@ -1805,12 +1805,9 @@ function initReal() {
       for (let s = 0; s < ACC.L + .24; s += .5) { const ss = Math.min(ACC.L, s), [x, z, dx, dz] = ACC.at(ss), ex = x + sg * dz * (ACC.hw + .1), ez = z - sg * dx * (ACC.hw + .1); if (ROAD.proj(ex, ez).d < ROAD.hw + .15) break;
         P.push([ex - sg * dz * .025, ez + sg * dx * .025, accL(ss) - .2, accL(ss) + .12]); }
       wallLine(P, .15); }                                                          // ivičnjak
-    // raniji temelji uz put (po snimku): nizak betonski obris
+    // raniji temelji uz put se uklanjaju, pa se ne prikazuju
     const along = (P, step, f) => { for (let i = 0; i + 1 < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / step));
       for (let k = 0; k < n; k++) f(ax + (bx - ax) * (k + .5) / n, az + (bz - az) * (k + .5) / n); } };
-    { let run = []; const flush = () => { if (run.length > 1) wallLine(run, .28); run = []; };
-      along(SURVEY.found, .5, (x, z) => { if (ACC.proj(x, z).d < ACC.hw + .3 || filled(x, z)) return flush(); const h = hTer(x, z); run.push([x, z, h - .3, h + .3]); });   // dio u trasi pristupa se uklanja
-      flush(); }
     // međe parcela 3523 (kuća), 3524 (pristup), 3521 i 3522 (sjeverno): crvena traka po terenu i kolčići u tjemenima
     for (const k of ['3523', '3524', '3521', '3522']) { const P = SURVEY.parcels[k]; if (!P) continue; const C = [...P, P[0]];
       along(C, .2, (x, z) => { const h = hTop(x, z); boxInto(B, [x - .1, x + .1, h - .06, h + .04, z - .1, z + .1], 0, () => 'meda'); });
