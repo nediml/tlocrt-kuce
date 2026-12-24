@@ -180,7 +180,7 @@
     <li>Teren je iz geodetskog snimka. Kote su od ±0,00 = 438,60 m n.v.</li>
     <li>Jama: tlocrt kuće s radnim prostorom 1,0 m. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
     <li>Kolski pristup prati teren, s nasipom do oko 0,3 m.</li>
-    <li>Plato ispred kuće ide do međe parcele 3523, na koti −0,40 (ispod budućeg tampona i ploča). Zapadni dio se nasipa, istočni usijeca. Od međe naniže je škarpa 1 : 1,5.</li>
+    <li>Plato ispred kuće je paralelan s kućom, 5 m od južnog zida, na koti −0,40 (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
   </ul>
 
   <div style="display:none">
@@ -1721,13 +1721,11 @@ function initReal() {
     return z => T.reduce((b, q) => Math.abs(q[0] - z) < Math.abs(b[0] - z) ? q : b); })();   // istočna ivica puta na datom z: [z, x, kota]
   const xwT = []; for (let z = PIT[3]; z <= 45; z += .25) { const b = roadE(z); xwT.push(Math.max(-3, b[1] + .3 + SL * Math.max(0, FT - b[2]))); }
   const xw = z => xwT[Math.min(xwT.length - 1, Math.max(0, Math.round((z - PIT[3]) / .25)))];   // zapadna ivica platoa: škarpa nasipa ne dolazi na put
-  // plato ispred kuće do međe parcele 3523 (kosa linija prema 3524); istočno do međe kod istočnog ugla
-  const P3 = SURVEY.parcels['3523'], nearV = (x, z) => P3.reduce((b, q) => Math.hypot(q[0] - x, q[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? q : b);
-  const MA = nearV(-11.4, 10.6), MB = nearV(15.6, 14.5), MC = nearV(15.4, 10.1), zb = x => MA[1] + (x - MA[0]) * (MB[1] - MA[1]) / (MB[0] - MA[0]);   // međa 3523 / 3524
-  const XB = Math.min(MB[0], MC[0]) - .1, xe = z => XB - SL * Math.max(0, hNat(XB - .3, z) - FT);   // istočna ivica: škarpa usjeka ostaje unutar međe
-  const POLY = (() => { const wp = []; for (let z = PIT[3]; z < zb(xw(z)) - 1e-6; z += .25) wp.push([xw(z), z]);
-    const ep = []; for (let z = PIT[3]; z < zb(xe(z)) - 1e-6; z += .25) ep.push([xe(z), z]);
-    const [lx] = wp[wp.length - 1], [ex] = ep[ep.length - 1]; return [...wp, [lx, zb(lx)], [ex, zb(ex)], ...ep.reverse()]; })();   // zapad (uz put), jug (međa), istok
+  // plato ispred kuće: paralelno s kućom, 5 m od južnog zida, u širini jame; dalje škarpa 1 : 1,5
+  const PD = 5, zb = () => H + PD;                                                // južna ivica platoa
+  const xe = () => PIT[2], xwp = z => Math.max(PIT[0], xw(z));                    // istok i zapad u liniji jame; zapad odmaknut od puta gdje treba
+  const POLY = (() => { const wp = []; for (let z = PIT[3]; z < zb() - 1e-6; z += .25) wp.push([xwp(z), z]);
+    const [lx] = wp[wp.length - 1]; return [...wp, [lx, zb()], [PIT[2], zb()], [PIT[2], PIT[3]]]; })();
   const inPoly = (x, z) => { let r = false; for (let i = 0; i < POLY.length; i++) { const [ax, az] = POLY[i], [bx, bz] = POLY[(i + 1) % POLY.length]; if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) r = !r; } return r; };
   const dPoly = (x, z) => { if (inPoly(x, z)) return 0; let m = 1e9;
     for (let i = 0; i < POLY.length; i++) { const [ax, az] = POLY[i], [bx, bz] = POLY[(i + 1) % POLY.length], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
@@ -1813,8 +1811,8 @@ function initReal() {
     { let run = []; const flush = () => { if (run.length > 1) wallLine(run, .28); run = []; };
       along(SURVEY.found, .5, (x, z) => { if (ACC.proj(x, z).d < ACC.hw + .3 || filled(x, z)) return flush(); const h = hTer(x, z); run.push([x, z, h - .3, h + .3]); });   // dio u trasi pristupa se uklanja
       flush(); }
-    // međe parcela 3523 (kuća) i 3524 (pristup): crvena traka po terenu i kolčići u tjemenima
-    for (const k of ['3523', '3524']) { const P = SURVEY.parcels[k]; if (!P) continue; const C = [...P, P[0]];
+    // međe parcela 3523 (kuća), 3524 (pristup), 3521 i 3522 (sjeverno): crvena traka po terenu i kolčići u tjemenima
+    for (const k of ['3523', '3524', '3521', '3522']) { const P = SURVEY.parcels[k]; if (!P) continue; const C = [...P, P[0]];
       along(C, .2, (x, z) => { const h = hTop(x, z); boxInto(B, [x - .1, x + .1, h - .06, h + .04, z - .1, z + .1], 0, () => 'meda'); });
       for (const [x, z] of P) { const h = hTop(x, z); boxInto(B, [x - .03, x + .03, h - .1, h + .7, z - .03, z + .03], 0, () => 'meda'); } }
     const g = new THREE.Group(); toGroup(B, g); scene.add(g);
@@ -2162,9 +2160,9 @@ function initReal() {
       ['Široki iskop (sraslo)', `oko ${Math.round(vw / 5) * 5} m³`], ['Temeljni rovovi do −1,10', `oko ${Math.round(vt)} m³`],
       ['Zemlja za plato (prostor koji zauzima kuća)', `oko ${Math.round(vHouse / 5) * 5} m³`],
       ['Vraća se oko kuće (radni prostor i kosine jame)', `oko ${Math.round((vw + vt - vHouse) / 5) * 5} m³`],
-      ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, 16) / 5) * 5} m², do međe parcele 3523 (${f(zb(0) - H)}–${f(zb(W) - H)} m južno od kuće), kota −0,40 (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
-      ['Zemljani radovi za plato', `usjek oko ${Math.round(vCutP())} m³ (istočni dio), nasip oko ${Math.round(vFill())} m³ (zapadni dio), najveća visina nasipa ${f(Math.max(...Array.from({ length: 80 }, (_, k) => fillH(SWX + (SEX - SWX) * k / 79, zb(SWX + (SEX - SWX) * k / 79) - .1))))} m`],
-      ['Škarpa', 'od međe naniže 1 : 1,5 (na parceli 3524)'],
+      ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, 16) / 5) * 5} m², paralelno s kućom, do ${f(PD)} m južno od južnog zida, kota −0,40 (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
+      ['Zemljani radovi za plato', `usjek oko ${Math.round(vCutP())} m³ (istočni dio), nasip oko ${Math.round(vFill())} m³, najveća visina nasipa ${f(Math.max(...Array.from({ length: 80 }, (_, k) => fillH(SWX + (SEX - SWX) * k / 79, zb(SWX + (SEX - SWX) * k / 79) - .1))))} m`],
+      ['Škarpa', 'od južne ivice platoa naniže 1 : 1,5'],
       ['Višak zemlje', `oko ${Math.round((vHouse + vCutP() - vFill()) / 5) * 5} m³ (odvoz ili drugo mjesto na parceli)`],
       ['Površina iskopa na terenu', `oko ${Math.round(area)} m²`],
       ['Dubina jame na uglovima', `SZ ${f(dep(PIT[0], PIT[1]))} m · SI ${f(dep(PIT[2], PIT[1]))} m · JI ${f(dep(PIT[2], PIT[3]))} m · JZ ${f(dep(PIT[0], PIT[3]))} m`],
