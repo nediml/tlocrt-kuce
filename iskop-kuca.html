@@ -190,7 +190,7 @@
   <ul class="lead" style="margin-top:8px">
     <li>Teren je iz geodetskog snimka. Kote su od ±0,00 = 438,60 m n.v.</li>
     <li>Jama: tlocrt kuće s radnim prostorom 1,5 m, a s desne (istočne) strane 2,0 m. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
-    <li>Kuća stoji u jami na temeljnim trakama i podnoj ploči. Jama iza suterena (uz sjeverni zid) je zatrpana do +2,60, pa se s prizemlja izlazi na plato; gotov plato s tamponom i pločama dolazi na +3,00. Ostale strane jame su još otvorene.</li>
+    <li>Kuća stoji u jami na temeljnim trakama i podnoj ploči. Jama iza suterena (uz sjeverni zid) je zatrpana do +2,60, pa se s prizemlja izlazi na plato; gotov plato s tamponom i pločama dolazi na +3,00. Ostale strane jame su još otvorene. Na uglovima kuće zatrpani dio drže krilni potporni zidovi u liniji sjevernog zida, da bočna vrata i prozori suterena ostanu slobodni.</li>
     <li>Kolski pristup su dva kolotraga od tucanika (širine 0,7 m, razmak osa 1,5 m). Prate teren, a nasip i usjek su samo ispod traka.</li>
     <li>Plato ispred kuće je paralelan s kućom, 10 m od južnog zida, na koti −0,40 (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
     <li>Plato na izlazu iz prizemlja (+2,60) je iskopan u padinu sjeverno od kuće, 5 m širok. Prelazi sivu među prema parceli iznad, a kosina usjeka 1 : 1,5 ide dalje u tu parcelu.</li>
@@ -1795,23 +1795,27 @@ function initReal() {
   const WB = .12;                                                                 // s kućom: skok terena između zatrpanog dijela i dna jame ispod kuće je unutar debljine zida
   const plAt = (x, z, n) => {                                                     // zemljani radovi bez jame: platoi na FT (usjek i nasip) i sjeverni plato na NT, škarpe 1 : 1,5
     const d = dPoly(x, z), p0 = d === 0 ? FT : Math.min(Math.max(n, FT - d / SL), FT + d / SL);
-    const dn = Math.hypot(Math.max(-x, 0, x - W), Math.max(zNp - z, 0, z + (KUCA ? -WB : ND))), cone = NT - dn / SL;   // kosina 1 : 1,5 naniže od ravnog dijela sjevernog platoa (s kućom: plato ide do zida)
-    const p1 = Math.max(p0, KUCA ? cone : Math.min(n, cone));                       // usjek nižih platoa ne potkopava sjeverni; s kućom se uz njega i nasipa
+    const bf = KUCA && z <= WB;                                                    // s kućom: sjeverno od linije sjevernog zida jama je zatrpana i plato ide do zida; južno od te linije sve ostaje kao u iskopu
+    const dn = Math.hypot(Math.max(-x, 0, x - W), Math.max(zNp - z, 0, z + (bf ? -WB : ND))), cone = NT - dn / SL;   // kosina 1 : 1,5 naniže od ravnog dijela sjevernog platoa
+    const p1 = Math.max(p0, bf ? cone : Math.min(n, cone));                       // usjek nižih platoa ne potkopava sjeverni; s kućom se uz njega i nasipa
     return Math.min(p1, NT + dP(POLYN, x, z) / SL);                                 // sjeverni plato: teren se spušta na NT, dalje škarpa 1 : 1,5
   };
-  const sideFill = (x, z) => { let m = -9;                                         // zatrpavanje uz bočne zidove: od linije sjevernog zida naniže 1 : 1,5 (obvojnica po tačkama te linije)
-    for (const qx of [x, Math.min(W, Math.max(0, x)), x - 1, x + 1, x - 2, x + 2]) m = Math.max(m, plAt(qx, WB, hNat(qx, WB)) - Math.hypot(x - qx, z - WB) / SL); return m; };
   const hEarth = (x, z, base) => {                                                // zemljani radovi: jama + platoi; na stranici s kućom jama iza suterena je zatrpana do platoa (base: stanje iskopa, bez zatrpavanja)
     const n = hNat(x, z), pl = plAt(x, z, n); let r;
     if (!KUCA || base) r = dug(x, z) ? Math.min(hPit(x, z), pl) : pl;
     else if (x > WB && x < W - WB && z > WB && z < H - WB) r = hPit(x, z);          // ispod kuće: dno jame i rovovi
     else if (z <= WB) r = pl;                                                      // sjeverno od sjevernog zida: jama zatrpana do platoa
-    else r = dug(x, z) ? Math.max(Math.min(hPit(x, z), pl), Math.min(pl, sideFill(x, z))) : pl;   // bočni radni prostor: zatrpavanje se od linije sjevernog zida spušta 1 : 1,5 na dno jame
+    else r = dug(x, z) ? Math.min(hPit(x, z), pl) : pl;                            // južno od te linije jama ostaje otvorena; visinsku razliku drže krilni potporni zidovi
     if (Math.abs(r - n) < .01) return r;
     if (!inRed(x, z)) return n;                                                    // izvan crvene granice teren ostaje netaknut
     const [dr, bx, bz] = redNear(x, z), hb = hNat(bx, bz);                         // uz granicu: škarpa 1 : 1,5 kreće od same granice, pa se plato tu sužava
     return Math.min(Math.max(r, Math.min(n, hb - dr / SL)), Math.max(n, hb + dr / SL));
   };
+  // krilni potporni zidovi (samo s kućom): od uglova kuće u liniji sjevernog zida, dokle je zatrpani dio viši od otvorene jame
+  const WING = !KUCA ? [] : [[W, 1], [0, -1]].map(([xc, sg]) => { const segs = []; let L = 0, hm = 0;
+    for (let k = 0; k < 40; k++) { const xa = xc + sg * k * .5, xb = xa + sg * .5, xm = (xa + xb) / 2, hi = Math.max(hEarth(xa, WB - .1), hEarth(xb, WB - .1)), lo = Math.min(hEarth(xa, WB + .1), hEarth(xb, WB + .1), hEarth(xm, WB + .1));
+      if (hEarth(xm, WB - .1) - hEarth(xm, WB + .1) < .1) break; segs.push([Math.min(xa, xb), Math.max(xa, xb), lo - .4, hi + .15]); L += .5; hm = Math.max(hm, hi + .15 - lo); }
+    return { segs, L, hm }; });
   const wasDug = (x, z) => KUCA && hEarth(x, z, true) < hNat(x, z) - .03;          // s kućom: gdje je kopano, tlo ostaje golo i nakon zatrpavanja
   const fillH = (x, z) => Math.max(0, hEarth(x, z) - hNat(x, z)), cutAny = (x, z) => hEarth(x, z) < hNat(x, z) - .03;
   const vFill = () => vol(fillH, -20, 26, -12, 26), vCutP = () => vol((x, z) => Math.max(0, hPit(x, z) - hEarth(x, z)), -20, 30, -32, 26);   // nasip platoa; usjek platoa (pored jame)
@@ -1925,6 +1929,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       for (const [x, z] of P) { const h = hTop(x, z), m = mk(k, x, z); boxInto(B, [x - .03, x + .03, h - .1, h + .7, z - .03, z + .03], 0, () => m); } }
     // pozicija kuće: žuti okvir tlocrta 11 × 9 m na koti ±0,00, stubići u uglovima od dna jame, prozirna ploha
     if (KUCA) { const cc = () => 'concrete';                                       // kuća na iskopu: temeljne trake u rovovima i podna ploča do ±0,00
+      for (const w of WING) for (const [x0, x1, y0, y1] of w.segs) boxInto(B, [x0, x1, y0, y1, WB - .15, WB + .15], 0, cc);   // krilni potporni zidovi u liniji sjevernog zida
       for (const f of FOOT) boxInto(B, [f[0], f[2], TB, PB + .02, f[1], f[3]], 0, cc);
       boxInto(B, [0, W, PB, -.004, 0, H], 0, cc); }
     else { const t = .05, y0 = -.03, y1 = .03, mk2 = () => 'mark';
@@ -2391,7 +2396,8 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) && Math.abs(hEarth(x, z) - FT) < .03 ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² ravnog, od kraja puta na sjever do kosine prema crvenoj granici, kota −0,40; mjesta za 2 auta`],
       KUCA ? ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(ND + NW, 2)} m od sjevernog zida, oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, 0, .1))} m² ravnog, kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); gotov plato s tamponom i pločama na +3,00`] :
       ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(NW, 2)} m (ravni dio u fazi iskopa, od gornje ivice kosine jame), oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, -ND, .1))} m² ravnog; sjeverozapadni ugao je uži zbog crvene granice. Kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); nakon zatrpavanja jame ${f(ND + NW)} m od zida kuće`],
-      ...(KUCA ? [['Zatrpavanje iza suterena', `jama uz sjeverni zid zatrpana do +2,60, oko ${Math.round(vol((x, z) => { return Math.max(0, hEarth(x, z) - hEarth(x, z, true)); }, -6, 18, -10, H, .1) / 5) * 5} m³ iz viška zemlje; plato do zida je ${f(W, 2)} × ${f(ND + NW, 2)} m. Uz bočne zidove se zemlja spušta 1 : 1,5 na dno jame`]] : []),
+      ...(KUCA ? [['Zatrpavanje iza suterena', `jama uz sjeverni zid zatrpana do +2,60, oko ${Math.round(vol((x, z) => { return Math.max(0, hEarth(x, z) - hEarth(x, z, true)); }, -6, 18, -10, H, .1) / 5) * 5} m³ iz viška zemlje; plato do zida je ${f(W, 2)} × ${f(ND + NW, 2)} m`],
+        ['Krilni potporni zidovi', `u liniji sjevernog zida, od uglova kuće: istočni ${f(WING[0].L)} m (do ${f(WING[0].hm)} m visine), zapadni ${f(WING[1].L)} m (do ${f(WING[1].hm)} m). Drže zatrpani dio, pa su bočni zidovi kuće, vrata i prozori slobodni`]] : []),
       ['Granica radova', 'iskop, nasip i kosine nigdje ne prelaze crvenu liniju (vanjska međa parcela 3523, 3524, 3521 i 3522); sive međe između tih parcela prelaze'],
       ['Iskop za taj plato', `oko ${Math.round(vol((x, z) => Math.max(0, hPit(x, z) - hEarth(x, z)), -1.5, 30, -32, 0, .1) / 5) * 5} m³ usjeka izvan jame; kosina 1 : 1,5 ide u parcelu iznad, najdalje do crvene granice. Dio uz zid (do ${f(ND)} m) se nakon gradnje suterena zatrpava do +2,60`],
       ['Zemljani radovi za platoe', `usjek oko ${Math.round(vCutP())} m³, nasip oko ${Math.round(vFill())} m³, najveća visina nasipa ${f(Math.max(...Array.from({ length: 80 }, (_, k) => fillH(SWX + (SEX - SWX) * k / 79, zb(SWX + (SEX - SWX) * k / 79) - .1))))} m`],
