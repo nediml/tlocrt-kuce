@@ -2060,45 +2060,59 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   // ---------- mjere prozora i vrata (cm): širina × visina, prozori i parapet ----------
   const dims = [], cm = v => Math.round(v * 100);
   // ---------- mjere na terenu: tanke bijele linije s crticama na krajevima i brojevi (m) položeni na tlo; kote kao tekst na tlu ----------
-  const dimG = new THREE.Group(), dimTexts = []; scene.add(dimG);
+  const dimG = new THREE.Group(), dimTexts = [], dimRes = new THREE.Vector2(1, 1); scene.add(dimG);
   {
     const km = v => (v < 0 ? '−' : v > 0 ? '+' : '±') + Math.abs(v).toFixed(2).replace('.', ','), f2 = v => v.toFixed(2).replace('.', ',');
-    const lm = new THREE.LineBasicMaterial({ color: '#ffffff' }), yAt = (x, z) => hTop(x, z) + .05, FONT = '600 72px system-ui, -apple-system, "Segoe UI", sans-serif';
-    const text = (x, z, str, th = 0, hgt = .42, y) => {                          // tekst položen na tlo; th = ugao osnovice teksta
-      const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = FONT; const wpx = Math.ceil(g.measureText(str).width) + 36;
-      c.width = wpx; c.height = 104; g.font = FONT; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(15,15,15,.9)'; g.lineWidth = 12; g.strokeText(str, wpx / 2, 54); g.fillStyle = '#ffffff'; g.fillText(str, wpx / 2, 54);
+    const yAt = (x, z) => hTop(x, z) + .05, FONT = '700 62px system-ui, -apple-system, "Segoe UI", sans-serif';
+    const text = (x, z, str, th = 0, hgt = .5, y, bg = 'rgba(16,20,26,.86)') => {  // broj na tamnoj pločici, položen na tlo; th = ugao osnovice teksta
+      const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = FONT; const wpx = Math.ceil(g.measureText(str).width) + 56;
+      c.width = wpx; c.height = 104; g.fillStyle = bg; g.beginPath(); g.roundRect(3, 5, wpx - 6, 94, 26); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4; g.stroke();
+      g.font = FONT; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.fillText(str, wpx / 2, 55);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(hgt * wpx / 104, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-      m.position.set(x, y ?? yAt(x, z) + .03, z); m.rotation.set(-Math.PI / 2, 0, th); m.userData = { th, noAO: true }; m.renderOrder = 4; dimG.add(m); dimTexts.push(m);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(hgt * wpx / 104, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide }));   // bez provjere dubine: trava i kosina ne prekrivaju broj
+      m.position.set(x, y ?? yAt(x, z) + .04, z); m.rotation.set(-Math.PI / 2, 0, th); m.userData = { th, noAO: true }; m.renderOrder = 6; dimG.add(m); dimTexts.push(m);
     };
-    const poly = P => dimG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.map(q => new THREE.Vector3(q[0], q[1], q[2]))), lm));
-    const dimLine = (a, b, str, off = .45, tp = .5) => {                          // a, b: [x, z]; linija prati teren; broj je lijevo od smjera a → b, na udjelu tp dužine
+    const LVL = 'rgba(12,74,128,.9)';                                             // kote i visine: plava pločica
+    const segs = [], poly = P => { for (let k = 1; k < P.length; k++) segs.push(P[k - 1], P[k]); };   // linije se skupljaju i crtaju na kraju, s debljinom u pikselima
+    const dimLine = (a, b, str, off, tp = .5) => {                          // a, b: [x, z]; linija prati teren; broj je lijevo od smjera a → b, na udjelu tp dužine
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / .25)), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, P = [];
       for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; P.push([x, yAt(x, z), z]); }
-      poly(P); for (const [x, z] of [a, b]) poly([[x - dz * .18, yAt(x, z), z + dx * .18], [x + dz * .18, yAt(x, z), z - dx * .18]]);
-      text(a[0] + (b[0] - a[0]) * tp - dz * off, a[1] + (b[1] - a[1]) * tp + dx * off, str ?? f2(L), Math.atan2(-dz, dx));
+      poly(P); for (const [x, z] of [a, b]) poly([[x - dz * .28, yAt(x, z), z + dx * .28], [x + dz * .28, yAt(x, z), z - dx * .28]]);
+      const o = off ?? (L < 3 ? .6 : 0);                                           // broj leži na liniji; kod kratkih linija pored nje
+      text(a[0] + (b[0] - a[0]) * tp - dz * o, a[1] + (b[1] - a[1]) * tp + dx * o, str ?? f2(L), Math.atan2(-dz, dx));
     };
     // kuća i jama (linije na dnu jame)
-    dimLine([0, H + .45], [W, H + .45], f2(W)); dimLine([W + .45, H], [W + .45, 0], f2(H));
+    dimLine([0, H + .45], [W, H + .45], f2(W)); dimLine([W + .45, H], [W + .45, 0], f2(H), 0, .38);
     dimLine([PIT[0], PIT[3] + .45], [PIT[2], PIT[3] + .45], f2(PIT[2] - PIT[0])); dimLine([PIT[0] + .25, PIT[3]], [PIT[0] + .25, PIT[1]], f2(PIT[3] - PIT[1]));
-    dimLine([W, 1.6], [PIT[2], 1.6], f2(WS), .4);
+    dimLine([W, 1.4], [PIT[2], 1.4], f2(WS), -.6);
     // plato ispred kuće
-    dimLine([7, H], [7, zb()], f2(PD), .45, .6); dimLine([PIT[2] - .2, zb() - .4], [xwp(zb() - .4) + .2, zb() - .4]);
+    dimLine([7, H], [7, zb()], f2(PD), 0, .6); dimLine([PIT[2] - .2, zb() - .4], [xwp(zb() - .4) + .2, zb() - .4]);
     // plato lijevo od kuće
     dimLine([PIT[0], 1], [-12.5, 1]); dimLine([-8.5, PKG[3]], [-8.5, NZ]);
     // plato na izlazu iz prizemlja
-    dimLine([W, -ND - .5], [0, -ND - .5], f2(W)); dimLine([.6, 0], [.6, zN(.6)], null, .45, .82); dimLine([W - .6, 0], [W - .6, zN(W - .6)], null, -.45, .86);
+    dimLine([W, -ND - .5], [0, -ND - .5], f2(W)); dimLine([.6, 0], [.6, zN(.6)], null, 0, .8); dimLine([W - .6, 0], [W - .6, zN(W - .6)], null, 0, .82);
     // kolski pristup: razmak kolotraga i dužina po osi
-    { const [x, z, dx, dz] = ACC.at(ACC.L * .62); dimLine([x + dz * TG, z - dx * TG], [x - dz * TG, z + dx * TG], f2(2 * TG), .55);
+    { const [x, z, dx, dz] = ACC.at(ACC.L * .62); dimLine([x + dz * TG, z - dx * TG], [x - dz * TG, z + dx * TG], f2(2 * TG), .7);
       const P = []; for (let q = 0; q <= ACC.L + 1e-6; q += .5) { const [px, pz] = ACC.at(Math.min(ACC.L, q)); P.push([px, yAt(px, pz), pz]); } poly(P);
-      const [mx, mz, mdx, mdz] = ACC.at(ACC.L * .4); text(mx + mdz * 1.75, mz - mdx * 1.75, `put ${ACC.L.toFixed(1).replace('.', ',')} m`, Math.atan2(-mdz, mdx)); }
+      const [mx, mz, mdx, mdz] = ACC.at(ACC.L * .4); text(mx + mdz * 2.6, mz - mdx * 2.6, `put ${ACC.L.toFixed(1).replace('.', ',')} m`, Math.atan2(-mdz, mdx)); }
     // kote i visine, ispisane na tlu
-    text(2.6, 7.1, `▼ ${km(PB)}`); text(10, 15.5, `▼ ${km(FT)}`); text(-4.6, 3.9, `▼ ${km(FT)}`); text(3.5, (-ND + zN(3.5)) / 2 - .5, `▼ ${km(NT)}`); text(W / 2, 2.2, `kuća ±0,00`, 0, .42, .06);
+    for (const [x, z, v] of [[2.6, 7.1, PB], [10, 15.5, FT], [-4.6, 3.9, FT], [3.5, (-ND + zN(3.5)) / 2 - .6, NT]]) text(x, z, `▼ ${km(v)}`, 0, .5, undefined, LVL);
+    text(W / 2, 2.2, `kuća ±0,00`, 0, .5, .07, LVL);
     for (const [px, pz, sx, sz] of [[PIT[0], PIT[1], -1, -1], [PIT[2], PIT[1], 1, -1], [PIT[2], PIT[3], 1, 1], [PIT[0], PIT[3], -1, 1]]) {
-      const dp = Math.max(0, hNat(px, pz) - PB); if (dp < .3) continue; const o = dp * PK + .9, x = px + sx * o * .7, z = pz + sz * o; text(x, z, `dubina ${f2(dp)}`, 0, .36, hTop(x, z) + .3); }
-    { let bx = SWX, bh = 0; for (let x = SWX; x <= SEX; x += .25) { const h = fillH(x, zb() - .2); if (h > bh) { bh = h; bx = x; } } text(Math.min(bx + 1.6, PIT[2] - 1.5), zb() - 1.2, `nasip ${f2(bh)}`, 0, .36);
-      let nx = 0, nc = 0; for (let x = 0; x <= W; x += .5) { const c = hNat(x, zN(x) - .3) - NT; if (c > nc) { nc = c; nx = x; } } text(Math.max(1.6, nx - 2.2), zN(Math.max(1.6, nx - 2.2)) - 1.6, `usjek ${f2(nc)}`, 0, .36); }
+      const dp = Math.max(0, hNat(px, pz) - PB); if (dp < .3) continue; const o = dp * PK + .9, x = px + sx * o * .7, z = pz + sz * o; text(x, z, `dubina ${f2(dp)}`, 0, .44, hTop(x, z) + .3, LVL); }
+    { let bx = SWX, bh = 0; for (let x = SWX; x <= SEX; x += .25) { const h = fillH(x, zb() - .2); if (h > bh) { bh = h; bx = x; } } text(Math.min(bx + 1.6, PIT[2] - 1.5), zb() - 1.2, `nasip ${f2(bh)}`, 0, .44, undefined, LVL);
+      let nx = 0, nc = 0; for (let x = 0; x <= W; x += .5) { const c = hNat(x, zN(x) - .3) - NT; if (c > nc) { nc = c; nx = x; } } text(Math.max(1.6, nx - 2.2), zN(Math.max(1.6, nx - 2.2)) - 1.6, `usjek ${f2(nc)}`, 0, .44, undefined, LVL); }
+    // sve linije u jednoj mreži: bijela linija 3 px s tamnim rubom, debljina stalna na ekranu
+    { const n = segs.length / 2, pos = new Float32Array(n * 12), oth = new Float32Array(n * 12), sd = new Float32Array(n * 4), idx = [];
+      for (let k = 0; k < n; k++) { const a = segs[2 * k], b = segs[2 * k + 1];
+        [[a, b, 1], [a, b, -1], [b, a, -1], [b, a, 1]].forEach(([p0, q0, sg], j) => { pos.set(p0, k * 12 + j * 3); oth.set(q0, k * 12 + j * 3); sd[k * 4 + j] = sg; });
+        idx.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4 + 2, k * 4 + 1, k * 4 + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('other', new THREE.BufferAttribute(oth, 3)); g.setAttribute('side', new THREE.BufferAttribute(sd, 1)); g.setIndex(idx);
+      const mk = (col, lw, ro) => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { res: { value: dimRes }, lw: { value: lw }, col: { value: new THREE.Color(col) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        vertexShader: 'uniform vec2 res; uniform float lw; attribute vec3 other; attribute float side; void main() { vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.), q = projectionMatrix * modelViewMatrix * vec4(other, 1.); vec2 d = (q.xy / q.w - p.xy / p.w) * res; d = d / max(length(d), 1e-5); p.xy += vec2(-d.y, d.x) * side * lw / res * p.w; gl_Position = p; }',
+        fragmentShader: 'uniform vec3 col; void main() { gl_FragColor = vec4(col, 1.); }' }));
+        m.frustumCulled = false; m.userData.noAO = true; m.renderOrder = ro; dimG.add(m); };
+      mk('#10141a', 6.5, 4); mk('#ffffff', 3, 5); }
   }
   let dimsOn = true;
   const dbtn = document.getElementById('r3d-dims');
@@ -2134,7 +2148,9 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   let occMs = 0;
   function render() {
     { const e = camera.matrixWorld.elements, ux = e[4] - e[8], uz = e[6] - e[10], sx = ux + .3 * uz, sz = uz - .3 * ux;   // „gore" na ekranu, spušteno na tlo; uspravni brojevi se čitaju odozdo nagore
-      for (const t of dimTexts) { const th = t.userData.th; t.rotation.z = th + (-Math.sin(th) * sx - Math.cos(th) * sz < 0 ? Math.PI : 0); } }
+      dimRes.set(cv.clientWidth || 1, cv.clientHeight || 1);
+      for (const t of dimTexts) { const th = t.userData.th; t.rotation.z = th + (-Math.sin(th) * sx - Math.cos(th) * sz < 0 ? Math.PI : 0);
+        t.scale.setScalar(Math.min(2.6, Math.max(1, camera.position.distanceTo(t.position) / 22))); } }   // brojevi rastu s udaljenošću, da ostanu čitljivi
     composer.render();
     const w = cv.clientWidth, h = cv.clientHeight;
     for (const s of spans) {
