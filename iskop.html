@@ -185,7 +185,7 @@
     <li>Plato ispred kuće je paralelan s kućom, 10 m od južnog zida, na koti −0,40 (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
     <li>Plato na izlazu iz prizemlja (+2,60) je iskopan u padinu sjeverno od kuće, 5 m širok. Prelazi sivu među prema parceli iznad, a kosina usjeka 1 : 1,5 ide dalje u tu parcelu.</li>
     <li>Zemljani radovi nigdje ne prelaze crvenu liniju. Gdje bi je kosina prešla, kosina kreće od same granice, pa je plato uz nju uži.</li>
-    <li>Plato zapadno od kuće je na kraju kolskog pristupa, na istoj koti. Na sjevernoj strani je u usjeku, sa škarpom 1 : 1,5.</li>
+    <li>Plato zapadno od kuće je na kraju kolskog pristupa, na istoj koti. Na sjever ide dokle crvena granica dopušta; do nje i do platoa iznad kuće se penje škarpa 1 : 1,5.</li>
   </ul>
 
   <div style="display:none">
@@ -1757,13 +1757,14 @@ function initReal() {
   const POLY = (() => { const wp = []; for (let z = PIT[3]; z < zb() - 1e-6; z += .25) wp.push([xwp(z), z]);
     const [lx] = wp[wp.length - 1]; return [...wp, [lx, zb()], [PIT[2], zb()], [PIT[2], PIT[3]]]; })();
   const PKG = [-11.05, 1.85, -6.05, 6.85];                                         // parking za dva auta 5,0 × 5,0 m, zapadno od kraja puta: x0, z0, x1, z1
-  const NZ = 0;                                                                   // sjeverna ivica zapadnog platoa: u liniji sjevernog zida kuće (kosina usjeka prelazi među, po želji investitora)
-  const POLYW = [[-12.5, NZ], [PIT[0], NZ], [PIT[0], PIT[3]], [-3.6, PIT[3]], [-3.6, ZA], [PKG[2], ZA], [PKG[2], PKG[3]], [PKG[0], PKG[3]], [-12.5, 5.2]];   // plato zapadno od kuće, na kraju puta, s vezom uz jamu do južnog platoa
+  const NZ = -6;                                                                  // zapadni plato ide na sjever do crvene granice (ograničenje u hEarth ga tamo sužava kosinom); dalje od −6 ravnog dijela ionako nema
+  const POLYW = [[-12.5, NZ], [-4.5, NZ], [-4.5, -3], [PIT[0], 0], [PIT[0], PIT[3]],   // istočna ivica sjevernog dijela je 4,5 m od platoa iznad kuće (kosina između −0,40 i +2,60)
+    [-3.6, PIT[3]], [-3.6, ZA], [PKG[2], ZA], [PKG[2], PKG[3]], [PKG[0], PKG[3]], [-12.5, 5.2]];   // plato zapadno od kuće, na kraju puta, s vezom uz jamu do južnog platoa
   const inP = (Q, x, z) => { let r = false; for (let i = 0; i < Q.length; i++) { const [ax, az] = Q[i], [bx, bz] = Q[(i + 1) % Q.length]; if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) r = !r; } return r; };
   const dP = (Q, x, z) => { if (inP(Q, x, z)) return 0; let m = 1e9;
     for (let i = 0; i < Q.length; i++) { const [ax, az] = Q[i], [bx, bz] = Q[(i + 1) % Q.length], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
     return m; };
-  const inPoly = (x, z) => inP(POLY, x, z), inPolyW = (x, z) => inP(POLYW, x, z), dPoly = (x, z) => Math.min(dP(POLY, x, z), dP(POLYW, x, z));
+  const inPoly = (x, z) => inP(POLY, x, z), inPolyW = (x, z) => inP(POLYW, x, z) && inRed(x, z), dPoly = (x, z) => Math.min(dP(POLY, x, z), dP(POLYW, x, z));
   const SWX = POLY.reduce((m, q) => Math.abs(q[1] - zb(q[0])) < 1e-6 ? Math.min(m, q[0]) : m, 99), SEX = POLY.reduce((m, q) => Math.abs(q[1] - zb(q[0])) < 1e-6 ? Math.max(m, q[0]) : m, -99);   // krajevi južne ivice
   const PN = SURVEY.parcels['3523'], nv2 = (x, z) => PN.reduce((b, q) => Math.hypot(q[0] - x, q[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? q : b);
   const NA = nv2(-.6, -6.3), NB = nv2(31.9, -.1), zN = x => NA[1] + (x - NA[0]) * (NB[1] - NA[1]) / (NB[0] - NA[0]);   // sjeverna međa 3523 (prema parceli iznad kuće)
@@ -1781,7 +1782,8 @@ function initReal() {
   const redNear = (x, z) => { let m = 1e9, px = x, pz = z; for (const [ax, az, bx, bz] of RED) { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz); if (d < m) { m = d; px = qx; pz = qz; } } return [m, px, pz]; };
   const hEarth = (x, z) => {                                                      // zemljani radovi: jama, zatim plato na FT (usjek i nasip) sa škarpama 1 : 1,5
     const n = hNat(x, z), d = dPoly(x, z), p0 = d === 0 ? FT : Math.min(Math.max(n, FT - d / SL), FT + d / SL);
-    const pl = Math.min(p0, NT + dP(POLYN, x, z) / SL);                             // sjeverni plato je samo usjek: teren se spušta na NT, dalje škarpa 1 : 1,5
+    const dn = Math.hypot(Math.max(-x, 0, x - W), Math.max(zNp - z, 0, z + ND)), p1 = Math.max(p0, Math.min(n, NT - dn / SL));   // usjek nižih platoa ne potkopava ravni dio sjevernog: od njegove ivice kosina 1 : 1,5 naniže
+    const pl = Math.min(p1, NT + dP(POLYN, x, z) / SL);                             // sjeverni plato je samo usjek: teren se spušta na NT, dalje škarpa 1 : 1,5
     const r = dug(x, z) ? Math.min(hPit(x, z), pl) : pl; if (Math.abs(r - n) < .01) return r;
     if (!inRed(x, z)) return n;                                                    // izvan crvene granice teren ostaje netaknut
     const [dr, bx, bz] = redNear(x, z), hb = hNat(bx, bz);                         // uz granicu: škarpa 1 : 1,5 kreće od same granice, pa se plato tu sužava
@@ -2104,8 +2106,10 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
     { const zn = PIT[3] + .5, zs = zb() - .4; dimLine([xwp(zn), zn], [xe(), zn], { off: .45 }); dimLine([xwp(zs), zs], [xe(), zs], { off: -.45 }); dimLine([8.5, PIT[3]], [8.5, zb()], { off: -.45 });
       text(4.5, (PIT[3] + zb()) / 2 + .3, `plato ${m2(area(POLY))} m² · kota ${km(FT)}`); }
     // plato lijevo od kuće
-    { dimLine([-12.5, NZ + .6], [PIT[0], NZ + .6], { off: .45 }); dimLine([-8.5, PKG[3]], [-8.5, NZ], { off: .45, tp: .35 }); dimLine([-3.6, 8.6], [PIT[0], 8.6], { off: -.4 });
-      text(-6.6, 3.2, `plato ${m2(area(POLYW))} m² · kota ${km(FT)}`); }
+    { const flat = (x, z) => Math.abs(hEarth(x, z) - FT) < .03, zTop = x => { let z = 0; while (z > -14 && flat(x, z - .1)) z -= .1; return z; };   // ravni dio se na sjeveru završava gdje kreće kosina prema crvenoj granici
+      let bx = -8.5; for (let x = -12; x <= -3; x += .5) if (zTop(x) < zTop(bx)) bx = x;                                                       // najduži presjek sjever–jug
+      dimLine([-12.5, .6], [PIT[0], .6], { off: .45 }); dimLine([bx, Math.min(PKG[3], PIT[3])], [bx, zTop(bx)], { off: .45, tp: .45 }); dimLine([-3.6, 8.6], [PIT[0], 8.6], { off: -.4 });
+      text(-7.4, 3.2, `plato ${m2(vol((x, z) => inPolyW(x, z) && flat(x, z) ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² · kota ${km(FT)}`); }
     // plato na izlazu iz prizemlja: ravni dio na NT, od gornje ivice kosine jame (ND od zida) do međe
     { const zs = -ND, xa = .5, xb = W - .5; dimLine([0, zs - .3], [W, zs - .3], { off: -.45, tp: .42 }); dimLine([xb, zs], [xb, zNp], { off: .45 });
       text(5.5, (zs + zNp) / 2 - .4, `plato ${m2(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, zs, .1))} m² · kota ${km(NT)}`); }
@@ -2353,7 +2357,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       ['Zemlja za plato (prostor koji zauzima kuća)', `oko ${Math.round(vHouse / 5) * 5} m³`],
       ['Vraća se oko kuće (radni prostor i kosine jame)', `oko ${Math.round((vw + vt - vHouse) / 5) * 5} m³`],
       ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, H + PD + 1) / 5) * 5} m², paralelno s kućom, do ${f(PD)} m južno od južnog zida, kota −0,40 (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
-      ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) ? 1 : 0, -16, 0, -3, PIT[3] + .5) / 5) * 5} m², od linije sjevernog zida kuće do kraja puta, kota −0,40; mjesta za 2 auta`],
+      ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) && Math.abs(hEarth(x, z) - FT) < .03 ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² ravnog, od kraja puta na sjever do kosine prema crvenoj granici, kota −0,40; mjesta za 2 auta`],
       ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(NW, 2)} m (ravni dio u fazi iskopa, od gornje ivice kosine jame), oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, -ND, .1))} m² ravnog; sjeverozapadni ugao je uži zbog crvene granice. Kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); nakon zatrpavanja jame ${f(ND + NW)} m od zida kuće`],
       ['Granica radova', 'iskop, nasip i kosine nigdje ne prelaze crvenu liniju (vanjska međa parcela 3523, 3524, 3521 i 3522); sive međe između tih parcela prelaze'],
       ['Iskop za taj plato', `oko ${Math.round(vol((x, z) => Math.max(0, hPit(x, z) - hEarth(x, z)), -1.5, 30, -32, 0, .1) / 5) * 5} m³ usjeka izvan jame; kosina 1 : 1,5 ide u parcelu iznad, najdalje do crvene granice. Dio uz zid (do ${f(ND)} m) se nakon gradnje suterena zatrpava do +2,60`],
