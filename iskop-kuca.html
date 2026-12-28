@@ -192,7 +192,7 @@
     <li>Jama: tlocrt kuće s radnim prostorom 1,5 m, a s desne (istočne) strane 2,0 m. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
     <li>Kuća stoji u jami na temeljnim trakama i podnoj ploči. Jama iza suterena (uz sjeverni zid) je zatrpana do +2,60, pa se s prizemlja izlazi na plato; gotov plato s tamponom i pločama dolazi na +3,00. Ostale strane jame su još otvorene. Na uglovima kuće zatrpani dio drže krilni potporni zidovi u liniji sjevernog zida, da bočna vrata i prozori suterena ostanu slobodni.</li>
     <li>Kolski pristup su dva kolotraga od tucanika (širine 0,7 m, razmak osa 1,5 m). Prate teren, a nasip i usjek su samo ispod traka.</li>
-    <li>Plato ispred kuće je paralelan s kućom, 10 m od južnog zida, na koti −0,40 (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
+    <li>Plato ispred kuće je paralelan s kućom, 10 m od južnog zida, na koti −0,48, istoj kao dno jame i plato lijevo od kuće (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
     <li>Plato na izlazu iz prizemlja (+2,60) je iskopan u padinu sjeverno od kuće, 5 m širok. Prelazi sivu među prema parceli iznad, a kosina usjeka 1 : 1,5 ide dalje u tu parcelu.</li>
     <li>Zemljani radovi nigdje ne prelaze crvenu liniju. Gdje bi je kosina prešla, kosina kreće od same granice, pa je plato uz nju uži.</li>
     <li>Plato zapadno od kuće je na kraju kolskog pristupa, na istoj koti. Na sjever ide dokle crvena granica dopušta; do nje i do platoa iznad kuće se penje škarpa 1 : 1,5.</li>
@@ -1707,7 +1707,7 @@ function initReal() {
   const WW = -3, zW = x => H + 3.27 + 1.57 * x / 11, ZS = zW(WW);                 // zapadni plato: staza 3 m uz kuću, s podzidom; kosi južni zid: 3,27 m od JZ, 4,84 m od JI ugla
   const ZN = 1.2, NX = 2.5;                                                       // sjeverni kraj staze uz kuću (iznad vrata kotlovnice); zapadni početak sjeverne staze
   const ZA = 5.5, GATE = [ZA - .25, ZA + 1.75];                                   // kraj kolskog pristupa uz podzid (teren je tu u nivou platoa) i prolaz na plato
-  const TP = -.02, TN = PL + .1, RT = -.32;                                       // RT: vrh kolskog pristupa na platou od zemlje (8 cm iznad nasipa)                                                  // gornja ploha: plato (suteren), sjeverna staza (prizemlje)
+  const TP = -.02, TN = PL + .1, RT = -.40;                                       // RT: vrh kolskog pristupa na platou od zemlje (8 cm iznad nasipa)                                                  // gornja ploha: plato (suteren), sjeverna staza (prizemlje)
   const hNat = (x, z) => {                                                        // prirodni teren, bilinearno iz mreže
     const S = SURVEY, fx = Math.min(S.nx - 1.001, Math.max(0, x - S.x0)), fz = Math.min(S.nz - 1.001, Math.max(0, z - S.z0));
     const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, a = j * S.nx + i;
@@ -1756,7 +1756,7 @@ function initReal() {
   const hPit = (x, z) => pitD(x, z) === 0 && inFoot(x, z) ? Math.min(hNat(x, z), TB) : hWide(x, z);
   const dug = (x, z) => hPit(x, z) < hNat(x, z) - .03;
   // ---------- plato od iskopane zemlje: nasip južno od jame do kote FT, kosine 1 : 1,5; dužina platoa po zapremini ----------
-  const FT = -.40;                                                  // gornja ploha nasipa (ispod tampona i ploča platoa); istočna ivica
+  const FT = PB;   // platoi od zemlje su na istoj koti kao dno jame (jedna ravan oko kuće);                                                  // gornja ploha nasipa (ispod tampona i ploča platoa); istočna ivica
   const vol = (f, x0, x1, z0, z1, st = .2) => { let v = 0; for (let z = z0; z < z1; z += st) for (let x = x0; x < x1; x += st) v += f(x + st / 2, z + st / 2) * st * st; return v; };
   const vHouse = vol((x, z) => Math.max(0, hNat(x, z) - PB) + (inFoot(x, z) ? Math.max(0, Math.min(hNat(x, z), PB) - TB) : 0), -.1, W + .1, -.1, H + .1, .1);   // prostor koji zauzima kuća: ta zemlja ide u plato
   const roadE = (() => { const T = []; for (let q = 0; q <= ACC.L; q += .25) { const [x, z, dx, dz] = ACC.at(q); T.push([z - dx * (ACC.hw + .15), x + dz * (ACC.hw + .15), accL(q)]); }
@@ -1834,7 +1834,7 @@ function initReal() {
     const n = hNat(x, z), a = ACC.proj(x, z), sd = a.s > 1e-3 ? Math.abs(a.d - TG) - TW : 9, sh = ROAD.proj(x, z).d - ROAD.hw;
     const gv = Math.max(0, Math.min(1, Math.max(.5 - sd / .5, .5 - (sh - .25) / .5)));   // 0,5 = ivica tucanika (kolotrag ili bankina javnog puta)
     const fl = smooth(.03, .2, h - n), pl = inPoly(x, z) || inPolyW(x, z) || inPolyN(x, z) || wasDug(x, z);                // cijeli plato je zemljan, i gdje je teren već na njegovoj koti
-    return [gv > .5 ? 0 : Math.max(smooth(.03, .2, n - h), pl && fl < .5 ? 1 : 0), gv > .5 ? 0 : fl, gv, pitD(x, z) === 0 && h < PB + .06 ? 1 : 0];
+    return [gv > .5 ? 0 : Math.max(smooth(.03, .2, n - h), pl && fl < .5 ? 1 : 0), gv > .5 ? 0 : fl, gv, pitD(x, z) === 0 && h < PB + .06 && x > -.15 && x < W + .15 && z > -.15 && z < H + .15 ? 1 : 0];
   };
   const lights = [];                                                              // svjetla koja gore samo uveče
   const bankG = { wall: new THREE.Group(), slope: new THREE.Group() };            // teren (jedna varijanta)
@@ -2392,8 +2392,8 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       ['Široki iskop (sraslo)', `oko ${Math.round(vw / 5) * 5} m³`], ['Temeljni rovovi do −1,10', `oko ${Math.round(vt)} m³`],
       ['Zemlja za plato (prostor koji zauzima kuća)', `oko ${Math.round(vHouse / 5) * 5} m³`],
       ['Vraća se oko kuće (radni prostor i kosine jame)', `oko ${Math.round((vw + vt - vHouse) / 5) * 5} m³`],
-      ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, H + PD + 1) / 5) * 5} m², paralelno s kućom, do ${f(PD)} m južno od južnog zida, kota −0,40 (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
-      ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) && Math.abs(hEarth(x, z) - FT) < .03 ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² ravnog, od kraja puta na sjever do kosine prema crvenoj granici, kota −0,40; mjesta za 2 auta`],
+      ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, H + PD + 1) / 5) * 5} m², paralelno s kućom, do ${f(PD)} m južno od južnog zida, kota −0,48, ista kao dno jame (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
+      ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) && Math.abs(hEarth(x, z) - FT) < .03 ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² ravnog, od kraja puta na sjever do kosine prema crvenoj granici, kota −0,48, ista kao dno jame; mjesta za 2 auta`],
       KUCA ? ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(ND + NW, 2)} m od sjevernog zida, oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, 0, .1))} m² ravnog, kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); gotov plato s tamponom i pločama na +3,00`] :
       ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(NW, 2)} m (ravni dio u fazi iskopa, od gornje ivice kosine jame), oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, -ND, .1))} m² ravnog; sjeverozapadni ugao je uži zbog crvene granice. Kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); nakon zatrpavanja jame ${f(ND + NW)} m od zida kuće`],
       ...(KUCA ? [['Zatrpavanje iza suterena', `jama uz sjeverni zid zatrpana do +2,60, oko ${Math.round(vol((x, z) => { return Math.max(0, hEarth(x, z) - hEarth(x, z, true)); }, -6, 18, -10, H, .1) / 5) * 5} m³ iz viška zemlje; plato do zida je ${f(W, 2)} × ${f(ND + NW, 2)} m`],
