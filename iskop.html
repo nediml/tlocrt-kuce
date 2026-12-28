@@ -139,7 +139,7 @@
     <div class="stat"><b>31°</b><span>dvovodni krov, sljeme +8,94</span></div>
   </div>
 
-  <h2 id="realisticno">Iskop i put u 3D <small>prevucite za okretanje · točkić (nakon klika) ili štipanje za zum</small></h2>
+  <h2 id="realisticno">Iskop i put u 3D <small>prevucite za okretanje · desni klik, dva prsta, strelice ili dugme „Pomjeranje“ za pomjeranje · točkić (nakon klika) za zum</small></h2>
   <div class="plan v3d" id="real3d">
     <div class="tools3d">
       <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Svjetlo">Svjetlo</button>
@@ -148,6 +148,7 @@
           <button type="button" data-light="eve">Veče</button>
         </div></div>
       <button id="r3d-dims" type="button" title="Mjere i kote na terenu">Mjere</button>
+      <button id="r3d-pan" type="button" title="Prevlačenje pomjera pogled umjesto da ga okreće">Pomjeranje</button>
       <button id="r3d-reset" type="button">Reset pogleda</button>
       <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
       <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
@@ -2028,7 +2029,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   // ---------- kamera, kontrole, postprocesiranje (GTAO) ----------
   const camera = new THREE.PerspectiveCamera(38, 16 / 10, .05, 400);
   const controls = new OrbitControls(camera, cv);
-  Object.assign(controls, { maxPolarAngle: 1.47, minDistance: 4, maxDistance: 60, enableZoom: false, screenSpacePanning: true });
+  Object.assign(controls, { maxPolarAngle: 1.47, minDistance: 4, maxDistance: 60, enableZoom: false, screenSpacePanning: false });   // pomjeranje ide po tlu, ne po ravni ekrana
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   const gtao = new GTAOPass(scene, camera, 1, 1);
@@ -2281,6 +2282,17 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('mouseleave', () => { controls.enableZoom = false; });
   cv.addEventListener('wheel', ev => { if (!room) return; ev.preventDefault(); zoomBy(Math.exp(ev.deltaY * .001)); }, { passive: false });
+  // ---------- pomjeranje kamere: dugme (lijevi klik / jedan prst pomjera umjesto da okreće), strelice i WASD, desni klik ili dva prsta ----------
+  { const pb = document.getElementById('r3d-pan'); let panOn = false, over = false;
+    if (pb) pb.onclick = () => { panOn = !panOn; pb.classList.toggle('on', panOn); controls.mouseButtons.LEFT = panOn ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; controls.touches.ONE = panOn ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; cv.style.cursor = panOn ? 'move' : ''; };
+    const lim = () => { const t = controls.target, x = Math.min(50, Math.max(-40, t.x)), z = Math.min(50, Math.max(-40, t.z)); if (x !== t.x || z !== t.z) { camera.position.x += x - t.x; camera.position.z += z - t.z; t.x = x; t.z = z; } };
+    controls.addEventListener('change', lim);                                      // meta pogleda ostaje nad snimljenim terenom
+    const move = (fw, rt) => { const e = camera.matrixWorld.elements; let fx = e[4] - e[8], fz = e[6] - e[10]; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+      const st = Math.max(.6, camera.position.distanceTo(controls.target) * .06), dx = (fx * fw - fz * rt) * st, dz = (fz * fw + fx * rt) * st;
+      controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; controls.update(); redraw(); };
+    wrap.addEventListener('pointerenter', () => { over = true; }); wrap.addEventListener('pointerleave', () => { over = false; });
+    const KEYS = { ArrowUp: [1, 0], w: [1, 0], ArrowDown: [-1, 0], s: [-1, 0], ArrowLeft: [0, -1], a: [0, -1], ArrowRight: [0, 1], d: [0, 1] };
+    document.addEventListener('keydown', ev => { const k = KEYS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (!k || room || ev.metaKey || ev.ctrlKey || ev.altKey || !(over || wrap.classList.contains('fs')) || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return; ev.preventDefault(); move(k[0], k[1]); }); }
   document.getElementById('r3d-zin').onclick = () => zoomBy(1 / 1.2);
   document.getElementById('r3d-zout').onclick = () => zoomBy(1.2);
 
