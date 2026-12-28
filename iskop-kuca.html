@@ -189,7 +189,7 @@
   <div class="tablewrap"><table id="isk-tab"></table></div>
   <ul class="lead" style="margin-top:8px">
     <li>Teren je iz geodetskog snimka. Kote su od ±0,00 = 438,60 m n.v.</li>
-    <li>Jama: tlocrt kuće s radnim prostorom 1,5 m sa svake strane. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
+    <li>Jama: tlocrt kuće s radnim prostorom 1,5 m, a s desne (istočne) strane 2,0 m. Kosine 2 : 1 su pretpostavka, jer nagib nije zadan u projektu.</li>
     <li>Kuća stoji u jami na temeljnim trakama i podnoj ploči. Jama iza suterena (uz sjeverni zid) je zatrpana do +2,60, pa se s prizemlja izlazi na plato; gotov plato s tamponom i pločama dolazi na +3,00. Ostale strane jame su još otvorene.</li>
     <li>Kolski pristup su dva kolotraga od tucanika (širine 0,7 m, razmak osa 1,5 m). Prate teren, a nasip i usjek su samo ispod traka.</li>
     <li>Plato ispred kuće je paralelan s kućom, 10 m od južnog zida, na koti −0,40 (ispod budućeg tampona i ploča). Od njegove južne ivice naniže je škarpa 1 : 1,5.</li>
@@ -1745,7 +1745,8 @@ function initReal() {
   const accL = s => { const f = Math.min(accT.length - 1.001, Math.max(0, s / .5)), k = Math.floor(f); return accT[k] + (accT[k + 1] - accT[k]) * (f - k); };
   // ---------- iskop: građevinska jama (dno -0,48, radni prostor 1,5 m, kosine 2 : 1) i temeljni rovovi do -1,10 ----------
   const PB = -.48, TB = -1.10, WS = 1.5, PK = .5, SL = 1.5, NT = 2.6;                       // dno jame, dno rovova, radni prostor, kosina jame (m horizontalno po m visine), škarpa uz put
-  const PIT = [-WS, -WS, W + WS, H + WS];
+  const WSE = 2;                                                                  // radni prostor s desne (istočne) strane
+  const PIT = [-WS, -WS, W + WSE, H + WS];
   const ND = WS + (NT - PB) * PK;                                                 // plato na izlazu iz prizemlja (kota NT): kosina jame dostiže NT na ND od sjevernog zida, pa plato te širine ne traži dodatni iskop                                         // dno jame: x0, z0, x1, z1
   const FOOT = [[-10, -10, 1110, 50], [-10, -10, 50, 910], [1050, -10, 1110, 910], [-10, 840, 1110, 910], [725, 50, 785, 345], [50, 345, 1050, 405],
     [50, 580, 1050, 640], [415, 640, 475, 840], [615, 510, 675, 840], [845, 510, 905, 840]].map(([a, b, c, d]) => [a / 100, H - d / 100, c / 100, H - b / 100]);   // temeljne trake po glavnom projektu: x0, z0, x1, z1
@@ -2126,7 +2127,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
     // kuća: na ravni žutog okvira (±0,00), unutar okvira
     if (!KUCA) { dimLine([0, H - .6], [W, H - .6], { off: -.45, y: .04 }); dimLine([W - .6, H], [W - .6, 0], { off: .45, y: .04, tp: .4 }); text(W / 2, 2.4, 'kuća ±0,00', 0, .42, .06); }
     // jama: dno, od ivice do ivice; radni prostor uz zid
-    dimLine([PIT[0], H + .8], [PIT[2], H + .8], { off: .4 }); if (!KUCA) dimLine([PIT[0] + .35, PIT[3]], [PIT[0] + .35, PIT[1]], { off: -.4, tp: .3 }); dimLine([W, KUCA ? 7.4 : .9], [PIT[2], KUCA ? 7.4 : .9], { off: -.4 });
+    dimLine([PIT[0], H + .8], [PIT[2], H + .8], { off: .4 }); if (!KUCA) dimLine([PIT[0] + .35, PIT[3]], [PIT[0] + .35, PIT[1]], { off: -.4, tp: .3 }); dimLine([W, KUCA ? 7.4 : .9], [PIT[2], KUCA ? 7.4 : .9], { off: -.4 }); dimLine([PIT[0], KUCA ? 7.4 : 3], [0, KUCA ? 7.4 : 3], { off: -.4 });
     if (KUCA) text(1.8, H + .45, `dno jame ${km(PB)}`, 0, .36); else text(2.6, 7.1, `dno jame ${km(PB)}`);
     // plato ispred kuće (od ivice jame do južne ivice)
     { const zn = PIT[3] + .5, zs = zb() - .4; dimLine([xwp(zn), zn], [xe(), zn], { off: .45 }); dimLine([xwp(zs), zs], [xe(), zs], { off: -.45 }); dimLine([8.5, PIT[3]], [8.5, zb()], { off: -.45 });
