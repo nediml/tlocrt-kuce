@@ -50,6 +50,12 @@
   .r3d-pad button { margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid rgba(0,0,0,.16); border-radius: 9px; background: rgba(255,255,255,.93); color: #1d1d1f; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
   .r3d-pad button:active { background: #1d1d1f; color: #fff; }
   .r3d-pad svg { width: 18px; height: 18px; pointer-events: none; }
+  .r3d-zoom { position: absolute; right: 134px; bottom: 31px; z-index: 3; display: grid; grid-template-rows: repeat(2, 36px); width: 36px; gap: 2px; -webkit-user-select: none; user-select: none; }
+  .r3d-zoom button, .r3d-fs { margin: 0; padding: 0; display: grid; place-items: center; border: 1px solid rgba(0,0,0,.16); border-radius: 9px; background: rgba(255,255,255,.93); color: #1d1d1f; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.2); font: 600 20px/1 system-ui, sans-serif; }
+  .r3d-zoom button:active, .r3d-fs:active, .r3d-fs.on { background: #1d1d1f; color: #fff; }
+  .r3d-fs { position: absolute; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; }
+  .r3d-fs svg { width: 18px; height: 18px; pointer-events: none; }
+  .tools3d { right: 52px !important; }
   .r3d-pad .u { grid-area: 1 / 2; } .r3d-pad .l { grid-area: 2 / 1; } .r3d-pad .r { grid-area: 2 / 3; } .r3d-pad .d { grid-area: 3 / 2; }
   .v3d:fullscreen { border: 0; border-radius: 0; }
   .v3d:fullscreen canvas { aspect-ratio: auto; width: 100%; height: 100%; }
@@ -147,18 +153,15 @@
   <h2 id="realisticno">Kuća na iskopu u 3D <small>prevucite za okretanje · strelice (na prikazu ili tastaturi) za pomjeranje · točkić (nakon klika) za zum</small></h2>
   <div class="plan v3d" id="real3d" data-kuca="1">
     <div class="tools3d">
-      <div class="dd"><button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" data-dd="Svjetlo">Svjetlo</button>
-        <div class="dd-menu">
-          <button type="button" data-light="day">Dan</button>
-          <button type="button" data-light="eve">Veče</button>
-        </div></div>
       <button id="r3d-dims" type="button" title="Mjere i kote na terenu">Mjere</button>
       <button id="r3d-reset" type="button">Reset pogleda</button>
-      <button id="r3d-zin" type="button" class="zoom" aria-label="Približi" title="Približi">+</button>
-      <button id="r3d-zout" type="button" class="zoom" aria-label="Udalji" title="Udalji">−</button>
-      <button id="r3d-full" type="button">Cijeli ekran</button>
     </div>
     <canvas id="r3d-canvas" role="img" aria-label="3D prikaz kuće na iskopu"></canvas><div class="lab3d" id="r3d-lab"></div>
+    <button id="r3d-full" class="r3d-fs" type="button" aria-label="Cijeli ekran" title="Cijeli ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <div class="r3d-zoom" role="group" aria-label="Zum">
+      <button id="r3d-zin" type="button" aria-label="Približi" title="Približi">+</button>
+      <button id="r3d-zout" type="button" aria-label="Udalji" title="Udalji">−</button>
+    </div>
     <div class="r3d-pad" id="r3d-pad" role="group" aria-label="Pomjeranje pogleda">
       <button type="button" class="u" data-mv="1,0" aria-label="Pomjeri pogled naprijed" title="Naprijed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
       <button type="button" class="l" data-mv="0,-1" aria-label="Pomjeri pogled lijevo" title="Lijevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2359,7 +2362,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   const bf = document.getElementById('r3d-full');
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const isFs = () => fsEl() === wrap || wrap.classList.contains('fs');
-  const syncFs = () => { bf.textContent = isFs() ? 'Izađi iz cijelog ekrana' : 'Cijeli ekran'; resize(); };
+  const syncFs = () => { const t = isFs() ? 'Izađi iz cijelog ekrana' : 'Cijeli ekran'; bf.title = t; bf.setAttribute('aria-label', t); bf.classList.toggle('on', isFs()); resize(); };   // dugme je ikona, tekst ide u naslov
   const setFake = on => { wrap.classList.toggle('fs', on); document.body.style.overflow = on ? 'hidden' : ''; syncFs(); };
   bf.onclick = () => {
     if (wrap.classList.contains('fs')) return setFake(false);
