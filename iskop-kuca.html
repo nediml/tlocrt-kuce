@@ -55,7 +55,13 @@
   .r3d-zoom button:active, .r3d-fs:active, .r3d-fs.on { background: #1d1d1f; color: #fff; }
   .r3d-fs { position: absolute; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; }
   .r3d-fs svg { width: 18px; height: 18px; pointer-events: none; }
-  .tools3d { right: 52px !important; }
+  .tools3d { right: 170px !important; }
+  .tools3d .tg { display: inline-flex; align-items: center; gap: 6px; }
+  .tools3d .tg .eye { width: 17px; height: 17px; flex: none; }
+  .tools3d .tg.on .slash { display: none; }
+  .tools3d .tg:not(.on) { color: var(--muted); }
+  .r3d-reset { position: absolute; top: 8px; right: 52px; z-index: 3; height: 36px; margin: 0; padding: 0 12px; border: 1px solid rgba(0,0,0,.16); border-radius: 9px; background: rgba(255,255,255,.93); color: #1d1d1f; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.2); font: inherit; font-size: .9rem; white-space: nowrap; }
+  .r3d-reset:active { background: #1d1d1f; color: #fff; }
   .r3d-pad .u { grid-area: 1 / 2; } .r3d-pad .l { grid-area: 2 / 1; } .r3d-pad .r { grid-area: 2 / 3; } .r3d-pad .d { grid-area: 3 / 2; }
   .v3d:fullscreen { border: 0; border-radius: 0; }
   .v3d:fullscreen canvas { aspect-ratio: auto; width: 100%; height: 100%; }
@@ -153,11 +159,11 @@
   <h2 id="realisticno">Kuća na iskopu u 3D <small>prevucite za okretanje · strelice (na prikazu ili tastaturi) za pomjeranje · točkić (nakon klika) za zum</small></h2>
   <div class="plan v3d" id="real3d" data-kuca="1">
     <div class="tools3d">
-      <button id="r3d-house" type="button" class="on" aria-pressed="true" title="Prikaži ili sakrij kuću (s potpornim zidovima i zatrpanom zemljom)">Kuća</button>
-      <button id="r3d-dims" type="button" title="Mjere i kote na terenu">Mjere</button>
-      <button id="r3d-reset" type="button">Reset pogleda</button>
+      <button id="r3d-house" type="button" class="tg on" aria-pressed="true" title="Prikaži ili sakrij kuću (s potpornim zidovima i zatrpanom zemljom)"><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 4l16 16"/></svg>Kuća</button>
+      <button id="r3d-dims" type="button" class="tg" title="Prikaži ili sakrij mjere i kote na terenu"><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 4l16 16"/></svg>Mjere</button>
     </div>
     <canvas id="r3d-canvas" role="img" aria-label="3D prikaz kuće na iskopu"></canvas><div class="lab3d" id="r3d-lab"></div>
+    <button id="r3d-reset" class="r3d-reset" type="button">Reset pogleda</button>
     <button id="r3d-full" class="r3d-fs" type="button" aria-label="Cijeli ekran" title="Cijeli ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <div class="r3d-zoom" role="group" aria-label="Zum">
       <button id="r3d-zin" type="button" aria-label="Približi" title="Približi">+</button>
