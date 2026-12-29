@@ -1811,7 +1811,7 @@ function initReal() {
     const dn = Math.hypot(Math.max(-x, 0, x - W), Math.max(zNp - z, 0, z + (bf ? -WB : ND))), cone = NT - dn / SL;   // kosina 1 : 1,5 naniže od ravnog dijela sjevernog platoa
     let p1 = Math.max(p0, bf ? cone : Math.min(n, cone)), top = NT + dP(POLYN, x, z) / SL;   // usjek nižih platoa ne potkopava sjeverni; s kućom se uz njega i nasipa. Sjeverni plato: teren se spušta na NT, dalje škarpa 1 : 1,5
     if (bf && PRJ) {                                                               // po projektu: iza zida u liniji sjevernog zida teren je ravan, u nivou platoa
-      if (x >= XL) p1 = Math.max(p1, NT - Math.hypot(Math.max(x, 0), Math.max(PLZ - z, 0)) / SL);   // zapadno od kuće: nasip 7,6 × 2,0 m (zapadni kraj drži povratni zid)
+      if (x >= XL) p1 = Math.max(p1, NT - Math.hypot(Math.max(x, 0), Math.max(zNp - z, 0)) / SL);   // zapadno od kuće: teren iza zida poravnat nasipom na kotu platoa iznad kuće, do dubine tog platoa (zapadni kraj drži povratni zid)
       top = Math.min(top, NT + Math.hypot(Math.max(W - x, 0, x - WE), Math.max(PLZ - z, 0)) / SL);   // istočno od kuće: usjek do kraja zida s ogradom
     }
     return Math.min(p1, top);
@@ -2452,7 +2452,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       ['Kolski pristup', `${f(ACC.L)} m, prosječan nagib ${f((accL(0) - accL(ACC.L)) / ACC.L * 100)} %`],
       ['Nagib pristupa', `donji dio oko ${f((accL(up) - accL(ACC.L)) / (ACC.L - up) * 100)} %, gornjih ${up} m oko ${f((accL(0) - accL(up)) / up * 100)} %`]];
     if (PRJ) { const i = rows.findIndex(r => r[0] === 'Krilni potporni zidovi'), kk = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2).replace('.', ',');
-      const row = ['Zadnji potporni zid (kao u projektu)', `u liniji sjevernog zida, ravan vrh na ${kk(TOPW)}, s ogradom. Zapadno od kuće ${f(-WWP, 2)} m, ${f(PRJW.w)} m iznad platoa lijevo od kuće; iza njega ravan plato ${f(-WWP, 2)} × ${f(-PLZ, 2)} m na ${kk(NT)} (nasip), čiji zapadni kraj drži povratni zid dug ${f(PRJW.rl)} m, do ${f(PRJW.r)} m. Istočno od kuće ${f(WE - W, 2)} m s ogradom, ${f(PRJW.e)} m iznad dna jame, i dalje ${f(Math.max(0, WING[0].L - 2))} m uz kosinu jame`];
+      const row = ['Zadnji potporni zid (kao u projektu)', `u liniji sjevernog zida, ravan vrh na ${kk(TOPW)}, s ogradom. Zapadno od kuće ${f(-WWP, 2)} m, ${f(PRJW.w)} m iznad platoa lijevo od kuće; iza njega je teren poravnat nasipom na ${kk(NT)}, oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, XL, 0, zNp, WB, .1))} m² ravnog u jednoj ravni s platoom iznad kuće; zapadni kraj nasipa drži povratni zid dug ${f(PRJW.rl)} m, do ${f(PRJW.r)} m. Istočno od kuće ${f(WE - W, 2)} m s ogradom, ${f(PRJW.e)} m iznad dna jame, i dalje ${f(Math.max(0, WING[0].L - 2))} m uz kosinu jame`];
       if (i >= 0) rows[i] = row; else rows.push(row); }
     const tb = document.getElementById('isk-tab');
     if (tb) tb.innerHTML = '<tr><th>Stavka</th><th>Vrijednost</th></tr>' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
