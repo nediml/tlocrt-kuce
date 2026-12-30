@@ -1709,7 +1709,7 @@ function initReal() {
 
   const KUCA = wrap.dataset.kuca === '1';                                         // iskop-kuca.html: isti iskop, s kućom
   const PRJ = KUCA && wrap.dataset.prj === '1';                                   // iskop-kuca-temp.html: zadnji potporni zid kao u projektu arhitekte (ravan vrh, ograda, plato iza zida)
-  let BF = KUCA;                                                                  // trenutno stanje terena: jama iza suterena zatrpana (kuća prikazana) ili stanje iskopa (kuća sakrivena)
+  let BF = KUCA, PRJT = PRJ;                                                                  // trenutno stanje terena: jama iza suterena zatrpana (kuća prikazana) ili stanje iskopa (kuća sakrivena)
   const houseObjs = [...scene.children]; if (!KUCA) for (const o of houseObjs) o.visible = false;   // stranica iskopa: kuća se ne prikazuje
   // ---------- teren po geodetskom snimku (SURVEY: mreža 1 m, visine od ±0,00 = 438,60 m n.v.) ----------
   // vanjsko uređenje po situaciji: plato zapad + jug i istočna staza u nivou suterena, sjeverna staza u nivou prizemlja,
@@ -1811,7 +1811,7 @@ function initReal() {
     const bf = BF && z <= WB;                                                    // s kućom: sjeverno od linije sjevernog zida jama je zatrpana i plato ide do zida; južno od te linije sve ostaje kao u iskopu
     const dn = Math.hypot(Math.max(-x, 0, x - W), Math.max(zNp - z, 0, z + (bf ? -WB : ND))), cone = NT - dn / (bf ? SL : PK);   // u iskopu je prelaz s gornjeg platoa na donji kosina jame 2 : 1 (završava u liniji ivice jame), pa je donji plato ravan do jame   // kosina 1 : 1,5 naniže od ravnog dijela sjevernog platoa
     let p1 = Math.max(p0, bf ? cone : Math.min(n, cone)), top = NT + dP(POLYN, x, z) / SL;   // usjek nižih platoa ne potkopava sjeverni; s kućom se uz njega i nasipa. Sjeverni plato: teren se spušta na NT, dalje škarpa 1 : 1,5
-    if (bf && PRJ) {                                                               // po projektu: iza zida u liniji sjevernog zida teren je ravan, u nivou platoa
+    if (bf && PRJT) {                                                               // po projektu: iza zida u liniji sjevernog zida teren je ravan, u nivou platoa
       if (x >= XL) p1 = Math.max(p1, NT - Math.hypot(Math.max(x, 0), Math.max(zNp - z, 0)) / SL);   // zapadno od kuće: teren iza zida poravnat nasipom na kotu platoa iznad kuće, do dubine tog platoa (zapadni kraj drži povratni zid)
       top = Math.min(top, NT + Math.hypot(Math.max(W - x, 0, x - WE), Math.max(PLZ - z, 0)) / SL);   // istočno od kuće: usjek do kraja zida s ogradom
     }
@@ -1847,6 +1847,30 @@ function initReal() {
     return g;
   };
   const hTop = (x, z) => (r => r.d < ROAD.hw ? roadL(r.s) : hTer(x, z))(ROAD.proj(x, z));   // gornja ploha (asfalt ili teren)
+  // ---------- raspored iskopane zemlje: bilans, produženje platoa uz put, privremene gomile ----------
+  const SWL = 1.25, XD = 20, TRK = 15;                                            // rastresitost; produženje platoa ispred kuće do XD m od južnog zida; kamion (m³ rastresito)
+  const SOIL = (() => { const b = BF, p = PRJT, A = [-18, 22, -22, 24]; BF = false;   // stanje iskopa, pa konačno stanje (zatrpano iza suterena i iza zapadnog zida)
+    const cut = vol((x, z) => Math.max(0, hNat(x, z) - hEarth(x, z)), ...A), fill = vol((x, z) => Math.max(0, hEarth(x, z) - hNat(x, z)), ...A);
+    const hum = .15 * vol((x, z) => { const e = hEarth(x, z); return Math.abs(e - hNat(x, z)) > .03 && e > PB + .03 && Math.abs(e - NT) > .03 ? 1 : 0; }, ...A);   // humus za škarpe: 15 cm
+    BF = true; PRJT = true; const fin = vol((x, z) => hNat(x, z) - hEarth(x, z), ...A); BF = b; PRJT = p;
+    return { cut, fill, hum, fin, back: cut - fill - fin }; })();
+  const POLYX = (() => { const wp = []; for (let z = zb(); z <= H + XD + 1e-6; z += .25) { const x = xwp(z); if (x > PIT[2] - 1.5) break; wp.push([x, z]); }
+    return wp.length < 2 ? null : [...wp, [PIT[2], wp[wp.length - 1][1]], [PIT[2], zb()]]; })();
+  const gExt = (x, z) => { if (!POLYX || z < 17 || z > 40 || x < -6 || x > 20 || !inRed(x, z)) return -99;   // projektovana ploha produženja (i ispod terena, da je presjek s terenom gladak)
+    const [dr, bx, bz] = redNear(x, z), a = ACC.proj(x, z);
+    return Math.min(FT - dP(POLYX, x, z) / SL, hNat(bx, bz) + dr / SL, accL(a.s) + Math.max(0, a.d - ACC.hw - .3) / SL); };
+  const hExt = (x, z) => {                                                        // teren s produženim platoom: ista kota, škarpe 1 : 1,5; ne dolazi na put ni preko crvene granice
+    return Math.max(hTer(x, z), gExt(x, z));
+  };
+  const pileH = (R, x, z) => Math.max(0, Math.min(R[4], Math.min(x - R[0], R[2] - x, z - R[1], R[3] - z) / SL));   // gomila [x0, z0, x1, z1, visina]: kosine 1 : 1,5, ravan vrh
+  const pileV = R => vol((x, z) => pileH(R, x, z), R[0], R[2], R[1], R[3], .25);
+  const pileFit = (x0, x1, zs, V, h) => { let R; for (let L = 4; L <= 40; L += .5) { R = [x0, zs - L, x1, zs, h]; if (pileV(R) >= V) break; } return R; };   // dužina prema sjeveru po zapremini
+  const LAY = (() => { if (KUCA) return null;
+    const A = [-6, 20, 17, 40, .25], ext = vol((x, z) => hExt(x, z) - hTer(x, z), ...A); let eh = 0; vol((x, z) => { const d = hExt(x, z) - hTer(x, z); if (d > .03) eh = Math.max(eh, hExt(x, z) - hNat(x, z)); return 0; }, ...A);
+    const ea = vol((x, z) => hExt(x, z) - hTer(x, z) > .03 && Math.abs(hExt(x, z) - FT) < .03 ? 1 : 0, ...A);
+    const PX = [W + 9.5, W + 20], pb = pileFit(...PX, 7.5, SOIL.back * SWL, 3), ph = pileFit(...PX, pb[1] - 1, SOIL.hum * SWL, 2);   // istočno od jame, odmaknuto od ivice
+    return { ext, eh, ea, pb, ph, haul: SOIL.fin - ext }; })();
+  const inLay = (x, z, m = 0) => !!LAY && (gExt(x, z) - hTer(x, z) > .02 || [LAY.pb, LAY.ph].some(R => x > R[0] - m && x < R[2] + m && z > R[1] - m && z < R[3] + m));   // pod slojem „Zemlja“: bez trave i stabala
   const mixAt = (x, z, h) => {                                                    // udio materijala u tjemenu: [iskop, nasip, tucanik, vlažno dno]
     const n = hNat(x, z), a = ACC.proj(x, z), sd = a.s > 1e-3 ? Math.abs(a.d - TG) - TW : 9, sh = ROAD.proj(x, z).d - ROAD.hw;
     const gv = Math.max(0, Math.min(1, Math.max(.5 - sd / .5, .5 - (sh - .25) / .5)));   // 0,5 = ivica tucanika (kolotrag ili bankina javnog puta)
@@ -1982,7 +2006,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       items.forEach((it, i) => { e.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ'); q.setFromEuler(e); M.compose(P.set(it.x, it.y, it.z), q, Sc.set(it.sx, it.sy, it.sz ?? it.sx)); m.setMatrixAt(i, M); if (it.c) m.setColorAt(i, it.c); });
       m.castShadow = shadow; m.receiveShadow = true; return m;
     };
-    const free = (x, z) => { const h = hTer(x, z), w = mixAt(x, z, h); return w[0] < .12 && w[1] < .12 && w[2] < .2 && ROAD.proj(x, z).d > ROAD.hw + .2 && !inPolyW(x, z) && !inPoly(x, z) && !inPolyN(x, z) && !wasDug(x, z); };   // netaknuta trava
+    const free = (x, z) => { const h = hTer(x, z), w = mixAt(x, z, h); return w[0] < .12 && w[1] < .12 && w[2] < .2 && ROAD.proj(x, z).d > ROAD.hw + .2 && !inPolyW(x, z) && !inPoly(x, z) && !inPolyN(x, z) && !wasDug(x, z) && !inLay(x, z); };   // netaknuta trava
     const tint = (h, sa, l) => new THREE.Color().setHSL(h, sa, l);
     // stabla: deblo koje se sužava, grane, krošnja od mnogo manjih grupa lišća; četinari od slojeva
     const trunkGeo = new THREE.CylinderGeometry(.55, 1, 1, 8); trunkGeo.translate(0, .5, 0);
@@ -2004,7 +2028,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       const y = hTer(x, z) - .1, h = (6 + rnd() * 3) * sc, R = (1.5 + rnd() * .5) * sc, n = 8; tk.push({ x, y, z, sx: .16 * sc, sy: h * .3, sz: .16 * sc });
       for (let i = 0; i < n; i++) { const t = i / n, g = .7 + rnd() * .45; cones.push({ x, y: y + h * (.14 + .8 * t), z, sx: R * (1 - t) + .18, sy: h / n * 2.1, sz: R * (1 - t) + .18, ry: rnd() * 6.3, c: new THREE.Color(g * .9, g, g * .85) }); }
     };
-    for (const [x, z, sc] of [[-17, 25, 1.1], [24, 14, 1], [-9, -12, 1.2], [21, -14, 1], [-24, 9, 1.15], [27, 2, .9], [-22, -6, 1], [14, -22, 1.2], [-14, 34, 1], [30, 26, 1.1], [-30, 22, 1.2], [36, -6, 1]]) leafy(x, z, sc);
+    for (const [x, z, sc] of [[-17, 25, 1.1], [24, 14, 1], [-9, -12, 1.2], [21, -14, 1], [-24, 9, 1.15], [27, 2, .9], [-22, -6, 1], [14, -22, 1.2], [-14, 34, 1], [30, 26, 1.1], [-30, 22, 1.2], [36, -6, 1]]) if (!inLay(x, z, 2.5)) leafy(x, z, sc);
     for (const [x, z, sc] of [[-27, -14, 1], [-31, -10, 1.2], [4, -27, 1.1], [8, -30, .9], [33, 10, 1], [36, 14, 1.2], [-20, 40, 1], [24, -26, 1.1], [-35, 2, .9]]) conifer(x, z, sc);
     scene.add(instM(trunkGeo, MAT.trunk, tk), instM(blobGeo, MAT.leaves, lf), instM(blobGeo, MAT.leavesD, lfD), instM(coneGeo, MAT.cypress, cones));
     // grmlje po rubovima
@@ -2137,19 +2161,19 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   // ---------- mjere prozora i vrata (cm): širina × visina, prozori i parapet ----------
   const dims = [], cm = v => Math.round(v * 100);
   // ---------- mjere na terenu: tanke bijele linije s crticama na krajevima i brojevi (m) položeni na tlo; kote kao tekst na tlu ----------
-  const dimTexts = [];
+  const dimTexts = [], soilG = new THREE.Group(); scene.add(soilG);              // soilG: sloj „Zemlja“ (raspored iskopane zemlje)
   const mkDims = K => { const dimG = new THREE.Group();          // mjere za stanje K (s kućom i zatrpanom jamom / stanje iskopa); teren mora biti u tom stanju
     const km = v => (v < 0 ? '−' : v > 0 ? '+' : '±') + Math.abs(v).toFixed(2).replace('.', ','), f2 = v => v.toFixed(2).replace('.', ',');
     const lm = new THREE.LineBasicMaterial({ color: '#ffffff' }), yAt = (x, z) => hTop(x, z) + .05, FONT = '600 72px system-ui, -apple-system, "Segoe UI", sans-serif';
-    const text = (x, z, str, th = 0, hgt = .42, y) => {                          // tekst položen na tlo; th = ugao osnovice teksta
+    const text = (x, z, str, th = 0, hgt = .42, y, col = '#ffffff', G = dimG) => {                          // tekst položen na tlo; th = ugao osnovice teksta
       const c = document.createElement('canvas'), g = c.getContext('2d'); g.font = FONT; const wpx = Math.ceil(g.measureText(str).width) + 36;
       c.width = wpx; c.height = 104; g.font = FONT; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(15,15,15,.9)'; g.lineWidth = 12; g.strokeText(str, wpx / 2, 54); g.fillStyle = '#ffffff'; g.fillText(str, wpx / 2, 54);
+      g.strokeStyle = 'rgba(15,15,15,.9)'; g.lineWidth = 12; g.strokeText(str, wpx / 2, 54); g.fillStyle = col; g.fillText(str, wpx / 2, 54);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(hgt * wpx / 104, hgt), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: K, toneMapped: false, side: THREE.DoubleSide }));   // bez provjere dubine: trava i kosina ne prekrivaju broj (s kućom provjera ostaje, da se brojevi ne vide kroz nju)
-      m.position.set(x, y ?? yAt(x, z) + .03, z); m.rotation.set(-Math.PI / 2, 0, th); m.userData = { th, noAO: true }; m.renderOrder = 4; dimG.add(m); dimTexts.push(m);
+      m.position.set(x, y ?? yAt(x, z) + .03, z); m.rotation.set(-Math.PI / 2, 0, th); m.userData = { th, noAO: true }; m.renderOrder = 4; G.add(m); dimTexts.push(m);
     };
-    const poly = P => dimG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.map(q => new THREE.Vector3(q[0], q[1], q[2]))), lm));
+    const poly = (P, mat = lm, G = dimG) => G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.map(q => new THREE.Vector3(q[0], q[1], q[2]))), mat));
     // mjera: a, b = [x, z]; svaka mjeri sam objekat (plato, jamu, kuću) od ivice do ivice i leži na njegovoj ravni; broj je lijevo od smjera a → b (off < 0: desno)
     const dimLine = (a, b, { str, off = .45, tp = .5, y } = {}) => {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / .25)), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, P = [], yy = (x, z) => y ?? yAt(x, z);
@@ -2184,6 +2208,29 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
     { let bx = SWX, bh = 0; for (let x = SWX; x <= SEX; x += .25) { const h = fillH(x, zb() - .2); if (h > bh) { bh = h; bx = x; } } text(Math.min(bx + 1.6, PIT[2] - 1.5), zb() + 1.2, `nasip ${f2(bh)}`, 0, .36);
       let nx = 0, nc = 0; for (let x = 0; x <= W; x += .5) { const c = hNat(x, zNp - .3) - NT; if (c > nc) { nc = c; nx = x; } } text(Math.min(W - 1.6, Math.max(1.6, nx)), zNp - 1.8, `usjek ${f2(nc)}`, 0, .36); }
     if (K && PRJ) dimLine([WWP, PLZ + .35], [0, PLZ + .35], { off: -.4 });       // plato iza zapadnog zida
+    if (LAY) {                                                                     // sloj „Zemlja“: gdje ide iskopana zemlja (nasip odmah, produženje platoa, privremene gomile, odvoz)
+      const SC = '#ffd08a', sm = new THREE.LineBasicMaterial({ color: SC }), r5 = v => Math.round(v / 5) * 5, f1 = v => v.toFixed(1).replace('.', ',');
+      const st = (x, z, s, y, hgt = .36) => text(x, z, s, 0, hgt, y, SC, soilG);
+      const surf = (f, on, x0, x1, z0, z1, mat) => { const s = .25, nx = Math.round((x1 - x0) / s) + 1, nz = Math.round((z1 - z0) / s) + 1, pos = [], uv = [], ok = [], idx = [];   // ploha po mreži; ostaju samo polja gdje je nasuto
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * s, z = z0 + j * s; pos.push(x, f(x, z), z); uv.push(x, z); ok.push(on(x, z)); }
+        for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (ok[a] || ok[b] || ok[c] || ok[d]) idx.push(a, c, b, b, c, d); }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; soilG.add(m); };
+      const mat = c => new THREE.MeshStandardMaterial({ map: tex(512, 2.4, soil(c)), roughness: 1, metalness: 0 });
+      // produženje platoa ispred kuće (prijedlog za višak): nasuto do iste kote, uz put
+      if (POLYX) { surf((x, z) => Math.max(gExt(x, z) + .03, hTer(x, z) - .4), (x, z) => gExt(x, z) - hTer(x, z) > 0, -6, 20, 17, 40, mat('#c9a878'));
+        const C = [...POLYX, POLYX[0]].map(q => [q[0], FT + .09, q[1]]); poly(C, sm, soilG);
+        const zt = zb() + 3.2, xc = z => (xwp(z) + PIT[2]) / 2 + .3; st(xc(zt), zt, 'produženje platoa (višak)', FT + .12); st(xc(zt + .9), zt + .9, `oko ${r5(LAY.ext)} m³ · nasip do ${f1(LAY.eh)} m`, FT + .12);
+ }
+      st(4.5, (PIT[3] + zb()) / 2 + 1.3, `nasip iz iskopa oko ${r5(SOIL.fill)} m³`);
+      // privremene gomile istočno od jame: zemlja za zatrpavanje i humus
+      const bump = (x, z, h) => Math.sin(x * 3.1 + z * 1.7) * Math.sin(x * 1.3 - z * 2.9) * .07 * Math.min(1, h);
+      for (const [R, c, l1, l2] of [[LAY.pb, '#8f7150', 'zemlja za zatrpavanje', `oko ${r5(pileV(LAY.pb))} m³ rastresito`], [LAY.ph, '#4d3a29', 'humus za škarpe', `oko ${r5(pileV(LAY.ph))} m³ rastresito`]]) {
+        surf((x, z) => { const h = pileH(R, x, z); return hTer(x, z) + h + bump(x, z, h) + .02; }, () => true, R[0], R[2], R[1], R[3], mat(c));
+        const cx = (R[0] + R[2]) / 2, cz = (R[1] + R[3]) / 2, y = hTer(cx, cz - .6) + R[4] + .12; st(cx, cz - .4, l1, y); st(cx, cz + .4, l2, y); }
+      // odvoz: ostatak viška, s kraja kolskog pristupa
+      st(-7.4, 4.25, `odvoz: oko ${r5(LAY.haul)} m³ sraslo`); st(-7.4, 5.0, `${r5(LAY.haul * SWL)} m³ rastresito · oko ${Math.ceil(LAY.haul * SWL / TRK)} kamiona`);
+    }
     return dimG;
   };
   let dimG = mkDims(KUCA); scene.add(dimG);
@@ -2202,6 +2249,8 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   { const hb = document.getElementById('r3d-house'); if (hb) hb.onclick = () => setHouse(!houseOn); }
   const dbtn = document.getElementById('r3d-dims');
   if (dbtn) { dbtn.classList.add('on'); dbtn.onclick = () => { dimsOn = !dimsOn; dimG.visible = dimsOn; dbtn.classList.toggle('on', dimsOn); redraw(); }; }
+  { const sb = document.getElementById('r3d-soil'); let soilOn = true;
+    if (sb) { sb.classList.add('on'); sb.onclick = () => { soilOn = !soilOn; soilG.visible = soilOn; sb.classList.toggle('on', soilOn); sb.setAttribute('aria-pressed', soilOn); renderer.shadowMap.needsUpdate = true; redraw(); }; } }
   const near = (R, q) => q[2] > q[3] ? q[0] < R[0] + R[2] && q[0] + q[2] > R[0] && q[1] < R[1] + R[3] + .35 && q[1] + q[3] > R[1] - .35
                                      : q[1] < R[1] + R[3] && q[1] + q[3] > R[1] && q[0] < R[0] + R[2] + .35 && q[0] + q[2] > R[0] - .35;
   const dimShow = q => {                                                         // cijela kuća: vanjski otvori okrenuti kameri; etaža: svi; soba: na obodu sobe
@@ -2424,7 +2473,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
   new ResizeObserver(resize).observe(cv);
   resize(); setMode('house'); setVar('A'); setLight('day'); setRoof('gable'); setTile('dark'); setBank('slope'); setPeople('on');
   {                                                                               // količine iskopa (mreža 0,1 m) i podaci o putu: tabela ispod prikaza
-    const st = .1, f = (v, d = 1) => v.toFixed(d).replace('.', ','); let vw = 0, vt = 0, area = 0, dmax = 0;
+    const st = .1, f = (v, d = 1) => v.toFixed(d).replace('.', ','), r5 = v => Math.round(v / 5) * 5; let vw = 0, vt = 0, area = 0, dmax = 0;
     for (let z = PIT[1] - 6; z < PIT[3] + 6; z += st) for (let x = PIT[0] - 6; x < PIT[2] + 6; x += st) {
       const xc = x + st / 2, zc = z + st / 2, n = hNat(xc, zc), d = n - hWide(xc, zc);
       if (d > 0) { vw += d * st * st; area += st * st; dmax = Math.max(dmax, d); }
@@ -2435,7 +2484,7 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
     const rows = [['Dno jame', `${f(PIT[2] - PIT[0], 2)} × ${f(PIT[3] - PIT[1], 2)} m, kota −0,48 (${f(SURVEY.z00 + PB, 2)} m n.v.)`],
       ['Široki iskop (sraslo)', `oko ${Math.round(vw / 5) * 5} m³`], ['Temeljni rovovi do −1,10', `oko ${Math.round(vt)} m³`],
       ['Zemlja za plato (prostor koji zauzima kuća)', `oko ${Math.round(vHouse / 5) * 5} m³`],
-      ['Vraća se oko kuće (radni prostor i kosine jame)', `oko ${Math.round((vw + vt - vHouse) / 5) * 5} m³`],
+      ['Ukupan iskop (sraslo)', `oko ${r5(SOIL.cut)} m³: jama s temeljnim rovovima i usjeci za sva tri platoa`],
       ['Plato ispred kuće', `oko ${Math.round(vol((x, z) => inPoly(x, z) ? 1 : 0, -6, 18, 9, H + PD + 1) / 5) * 5} m², paralelno s kućom, do ${f(PD)} m južno od južnog zida, kota −0,48, ista kao dno jame (${f(SURVEY.z00 + FT, 2)} m n.v.)`],
       ['Plato zapadno od kuće (kraj puta)', `oko ${Math.round(vol((x, z) => inPolyW(x, z) && Math.abs(hEarth(x, z) - FT) < .03 ? 1 : 0, -14, 0, -14, PIT[3] + .5, .1))} m² ravnog, od kraja puta na sjever do kosine prema crvenoj granici, kota −0,48, ista kao dno jame; mjesta za 2 auta`],
       KUCA ? ['Plato na izlazu iz prizemlja', `${f(W, 2)} × ${f(ND + NW, 2)} m od sjevernog zida, oko ${Math.round(vol((x, z) => Math.abs(hEarth(x, z) - NT) < .03 ? 1 : 0, 0, W, zNp, 0, .1))} m² ravnog, kota +2,60 (${f(SURVEY.z00 + NT, 2)} m n.v.); gotov plato s tamponom i pločama na +3,00`] :
@@ -2446,7 +2495,10 @@ vec3 tri(sampler2D t, float s, vec3 bw) { return texture2D(t, vWp.zy * s).rgb * 
       ['Iskop za taj plato', `oko ${Math.round(vol((x, z) => Math.max(0, hPit(x, z) - hEarth(x, z)), -1.5, 30, -32, 0, .1) / 5) * 5} m³ usjeka izvan jame; kosina 1 : 1,5 ide u parcelu iznad, najdalje do crvene granice. Dio uz zid (do ${f(ND)} m) se nakon gradnje suterena zatrpava do +2,60`],
       ['Zemljani radovi za platoe', `usjek oko ${Math.round(vCutP())} m³, nasip oko ${Math.round(vFill())} m³, najveća visina nasipa ${f(Math.max(...Array.from({ length: 80 }, (_, k) => fillH(SWX + (SEX - SWX) * k / 79, zb(SWX + (SEX - SWX) * k / 79) - .1))))} m`],
       ['Škarpa', 'od južne ivice platoa naniže 1 : 1,5'],
-      ['Višak zemlje', `oko ${Math.round((vHouse + vCutP() - vFill()) / 5) * 5} m³ (odvoz ili drugo mjesto na parceli)`],
+      ['Višak zemlje', `oko ${r5(SOIL.fin)} m³ sraslo, oko ${r5(SOIL.fin * SWL)} m³ rastresito (iskopana zemlja naraste oko 25 %). Od ${r5(SOIL.cut)} m³ iskopa u nasip platoa ide oko ${r5(SOIL.fill)} m³, a iza suterena i zadnjeg potpornog zida se vraća oko ${r5(SOIL.back)} m³`],
+      ...(LAY ? [['Raspored zemlje: produženje platoa', `prijedlog za dio viška: plato ispred kuće produžen uz put do ${f(POLYX ? POLYX[POLYX.length - 2][1] - H : 0)} m od južnog zida prima oko ${r5(LAY.ext)} m³; nasip do ${f(LAY.eh)} m, ravnog oko ${Math.round(LAY.ea)} m² više. Zapadnu ivicu određuje kolski pristup, pa se plato sužava`],
+        ['Raspored zemlje: privremene gomile', `istočno od jame, ${f(LAY.pb[0] - PIT[2] - Math.max(0, hNat(PIT[2], PIT[1]) - PB) * PK)} m od gornje ivice kosine: zemlja za zatrpavanje oko ${r5(pileV(LAY.pb))} m³ rastresito (${f(LAY.pb[2] - LAY.pb[0])} × ${f(LAY.pb[3] - LAY.pb[1])} m, visina ${f(LAY.pb[4])} m) i humus za škarpe oko ${r5(pileV(LAY.ph))} m³ (${f(LAY.ph[2] - LAY.ph[0])} × ${f(LAY.ph[3] - LAY.ph[1])} m, visina ${f(LAY.ph[4])} m). Teren je tu u nagibu oko ${Math.round((hNat(LAY.pb[0], LAY.ph[1]) - hNat(LAY.pb[0], LAY.pb[3])) / (LAY.pb[3] - LAY.ph[1]) * 100)} %`],
+        ['Raspored zemlje: odvoz', `oko ${r5(LAY.haul)} m³ sraslo, oko ${r5(LAY.haul * SWL)} m³ rastresito, oko ${Math.ceil(LAY.haul * SWL / TRK)} kamiona od ${TRK} m³`]] : []),
       ['Površina iskopa na terenu', `oko ${Math.round(area)} m²`],
       ['Dubina jame na uglovima', `SZ ${f(dep(PIT[0], PIT[1]))} m · SI ${f(dep(PIT[2], PIT[1]))} m · JI ${f(dep(PIT[2], PIT[3]))} m · JZ ${f(dep(PIT[0], PIT[3]))} m`],
       ['Najveća dubina', `${f(dmax)} m`],
