@@ -1736,10 +1736,10 @@ function initReal() {
     const seg = []; let L = 0;
     for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az); seg.push({ ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s0: L }); L += l; }
     const proj = (x, z) => {                                                      // najbliža tačka na osi: udaljenost, stacionaža, strana
-      let best = null;
-      for (const q of seg) { const t = Math.min(q.l, Math.max(0, (x - q.ax) * q.dx + (z - q.az) * q.dz)), px = q.ax + q.dx * t, pz = q.az + q.dz * t, d = Math.hypot(x - px, z - pz);
-        if (!best || d < best.d) best = { d, s: q.s0 + t, side: (x - px) * q.dz - (z - pz) * q.dx }; }   // side > 0: istočno od ose
-      return best;
+      let m = Infinity, bs = 0, bd = 0;
+      for (let i = 0; i < seg.length; i++) { const q = seg[i], t = Math.min(q.l, Math.max(0, (x - q.ax) * q.dx + (z - q.az) * q.dz)), ex = x - q.ax - q.dx * t, ez = z - q.az - q.dz * t, e = ex * ex + ez * ez;
+        if (e < m) { m = e; bs = q.s0 + t; bd = ex * q.dz - ez * q.dx; } }   // side > 0: istočno od ose
+      return { d: Math.sqrt(m), s: bs, side: bd };
     };
     const pt = s => { s = Math.min(L, Math.max(0, s)); const q = seg.find(k => s <= k.s0 + k.l + 1e-9) || seg[seg.length - 1], t = s - q.s0; return [q.ax + q.dx * t, q.az + q.dz * t]; };
     const at = s => { const [x, z] = pt(s), a = pt(s - .6), b = pt(s + .6), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x, z, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };   // tačka i smjer (usrednjen, da se trake spajaju bez rupa)
@@ -1787,10 +1787,17 @@ function initReal() {
   const NZ = -6;                                                                  // zapadni plato ide na sjever do crvene granice (ograničenje u hEarth ga tamo sužava kosinom); dalje od −6 ravnog dijela ionako nema
   const POLYW = [[-12.5, NZ], [-4.5, NZ], [-4.5, -3], [PIT[0], 0], [PIT[0], PIT[3]],   // istočna ivica sjevernog dijela je 4,5 m od platoa iznad kuće (kosina između −0,40 i +2,60)
     [-3.6, PIT[3]], [-3.6, ZA], [PKG[2], ZA], [PKG[2], PKG[3]], [PKG[0], PKG[3]], [-12.5, 5.2]];   // plato zapadno od kuće, na kraju puta, s vezom uz jamu do južnog platoa
-  const inP = (Q, x, z) => { let r = false; for (let i = 0; i < Q.length; i++) { const [ax, az] = Q[i], [bx, bz] = Q[(i + 1) % Q.length]; if ((az > z) !== (bz > z) && x < ax + (z - az) * (bx - ax) / (bz - az)) r = !r; } return r; };
-  const dP = (Q, x, z) => { if (inP(Q, x, z)) return 0; let m = 1e9;
-    for (let i = 0; i < Q.length; i++) { const [ax, az] = Q[i], [bx, bz] = Q[(i + 1) % Q.length], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
-    return m; };
+  const PCM = new Map(), pc = Q => { let c = PCM.get(Q); if (c) return c;      // poligon (nepromjenjiv) preveden u ravan niz ivica [ax, az, dx, dz, dx² + dz²] i okvir: brže od čitanja parova tačaka
+    const n = Q.length, E = new Float64Array(n * 5); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1]; E[i * 5] = a[0]; E[i * 5 + 1] = a[1]; E[i * 5 + 2] = dx; E[i * 5 + 3] = dz; E[i * 5 + 4] = dx * dx + dz * dz || 1;
+      x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); z0 = Math.min(z0, a[1]); z1 = Math.max(z1, a[1]); }
+    PCM.set(Q, c = { E, n: n * 5, x0, x1, z0, z1 }); return c; };
+  const inC = (c, x, z) => { if (x < c.x0 || x > c.x1 || z < c.z0 || z > c.z1) return false; const E = c.E; let r = false;
+    for (let i = 0; i < c.n; i += 5) { const az = E[i + 1]; if ((az > z) !== (az + E[i + 3] > z) && x < E[i] + (z - az) * E[i + 2] / E[i + 3]) r = !r; } return r; };
+  const inP = (Q, x, z) => inC(pc(Q), x, z);
+  const dP = (Q, x, z) => { const c = pc(Q); if (inC(c, x, z)) return 0; const E = c.E; let m = 1e18;
+    for (let i = 0; i < c.n; i += 5) { const ex = x - E[i], ez = z - E[i + 1], dx = E[i + 2], dz = E[i + 3], t = Math.min(1, Math.max(0, (ex * dx + ez * dz) / E[i + 4])), qx = ex - dx * t, qz = ez - dz * t, e = qx * qx + qz * qz; if (e < m) m = e; }
+    return Math.sqrt(m); };
   const inPoly = (x, z) => inP(POLY, x, z), inPolyW = (x, z) => inP(POLYW, x, z) && inRed(x, z), dPoly = (x, z) => Math.min(dP(POLY, x, z), dP(POLYW, x, z));
   const SWX = POLY.reduce((m, q) => Math.abs(q[1] - zb(q[0])) < 1e-6 ? Math.min(m, q[0]) : m, 99), SEX = POLY.reduce((m, q) => Math.abs(q[1] - zb(q[0])) < 1e-6 ? Math.max(m, q[0]) : m, -99);   // krajevi južne ivice
   const PN = SURVEY.parcels['3523'], nv2 = (x, z) => PN.reduce((b, q) => Math.hypot(q[0] - x, q[1] - z) < Math.hypot(b[0] - x, b[1] - z) ? q : b);
@@ -1805,8 +1812,9 @@ function initReal() {
       for (let j = 0; j <= n; j++) { const mx = ax + (bx - ax) * (j + .5) / n, mz = az + (bz - az) * (j + .5) / n, red = j < n && !RK.some(o => o !== k && sd(SURVEY.parcels[o], mx, mz) < .15);
         if (red && st < 0) st = j; if (!red && st >= 0) { out.push([ax + (bx - ax) * st / n, az + (bz - az) * st / n, ax + (bx - ax) * j / n, az + (bz - az) * j / n]); st = -1; } } } }
     return out; })();
-  const inRed = (x, z) => RK.some(k => inP(SURVEY.parcels[k], x, z));
-  const redNear = (x, z) => { let m = 1e9, px = x, pz = z; for (const [ax, az, bx, bz] of RED) { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz); if (d < m) { m = d; px = qx; pz = qz; } } return [m, px, pz]; };
+  const REDP = RK.map(k => pc(SURVEY.parcels[k])), inRed = (x, z) => { for (let i = 0; i < REDP.length; i++) if (inC(REDP[i], x, z)) return true; return false; };
+  const REDF = new Float64Array(RED.length * 5); RED.forEach(([ax, az, bx, bz], i) => REDF.set([ax, az, bx - ax, bz - az, (bx - ax) ** 2 + (bz - az) ** 2 || 1], i * 5));
+  const redNear = (x, z) => { let m = 1e18, px = x, pz = z; for (let i = 0; i < REDF.length; i += 5) { const ax = REDF[i], az = REDF[i + 1], dx = REDF[i + 2], dz = REDF[i + 3], t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / REDF[i + 4])), qx = ax + dx * t, qz = az + dz * t, e = (x - qx) * (x - qx) + (z - qz) * (z - qz); if (e < m) { m = e; px = qx; pz = qz; } } return [Math.sqrt(m), px, pz]; };
   const WB = .12;                                                                 // s kućom: skok terena između zatrpanog dijela i dna jame ispod kuće je unutar debljine zida
   const WWP = -7.6, XL = WWP - .125, TOPW = NT + .08, PRJW = { w: 0, e: 0, r: 0, rl: 0 };                              // po projektu: zapadni kraj zida; ivica nasipa iza njega (unutar povratnog zida); vrh zida
   const plAt = (x, z, n) => {                                                     // zemljani radovi bez jame: platoi na FT (usjek i nasip) i sjeverni plato na NT, škarpe 1 : 1,5
